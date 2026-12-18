@@ -238,9 +238,10 @@ footer a { color: var(--ink-2); }
         <h3 class="display">Windows 10 / 11</h3>
         <p>One exe, no installer, nothing to configure. Your characters, watchlist, alerts and settings stay on your PC. Move them between machines with Settings → Export / Import.</p>
         <a class="btn btn-gold" href="https://github.com/GandalfTheGachaWizard/black-desert-companion/releases/latest/download/Black-Desert-Companion.exe">Download .exe</a>
-        <p style="margin-top:28px">Linux: build the AppImage from source.</p>
-        <pre>pnpm install
-pnpm tauri build --bundles appimage</pre>
+        <p style="margin-top:28px">Linux: <a href="https://github.com/GandalfTheGachaWizard/black-desert-companion/releases/latest/download/Black-Desert-Companion.AppImage">download the AppImage</a>, then:</p>
+        <pre>chmod +x Black-Desert-Companion.AppImage
+./Black-Desert-Companion.AppImage</pre>
+        <p>Found a bug? In the app: Settings → Diagnostics → Report a bug. It fills in your version, OS and the error log.</p>
       </div>
       <div class="panel reveal">
         <div class="label">Where the data comes from</div>

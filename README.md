@@ -5,6 +5,7 @@
 <p align="center">
   <a href="https://github.com/GandalfTheGachaWizard/black-desert-companion/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/GandalfTheGachaWizard/black-desert-companion?style=flat-square&color=C8A256&labelColor=161920"></a>
   <a href="https://github.com/GandalfTheGachaWizard/black-desert-companion/releases/latest"><img alt="Downloads" src="https://img.shields.io/github/downloads/GandalfTheGachaWizard/black-desert-companion/total?style=flat-square&color=C8A256&labelColor=161920"></a>
+  <a href="https://github.com/GandalfTheGachaWizard/black-desert-companion/actions/workflows/ci.yml"><img alt="Tests" src="https://img.shields.io/github/actions/workflow/status/GandalfTheGachaWizard/black-desert-companion/ci.yml?branch=main&style=flat-square&label=tests&labelColor=161920"></a>
   <img alt="Platforms" src="https://img.shields.io/badge/platform-Windows%20%7C%20Linux-C8A256?style=flat-square&labelColor=161920">
   <img alt="Built with Tauri" src="https://img.shields.io/badge/built%20with-Tauri%202-C8A256?style=flat-square&labelColor=161920">
 </p>
@@ -55,9 +56,13 @@ Best silver per hour for **2,016 cooking, alchemy and processing recipes** at yo
 
 **Windows 10 / 11**: download [`Black-Desert-Companion.exe`](https://github.com/GandalfTheGachaWizard/black-desert-companion/releases/latest/download/Black-Desert-Companion.exe) and run it. It's a single file with no installer. It uses Microsoft Edge WebView2, which is built into Windows 10 and 11.
 
-**Linux**: build the AppImage from source (see below).
+**Linux**: download `Black-Desert-Companion.AppImage` from the [latest release](https://github.com/GandalfTheGachaWizard/black-desert-companion/releases/latest), `chmod +x` it and run it, or build from source (see below).
 
 Your characters, watchlist, alerts and settings stay on your PC. Move them between machines with **Settings → Export / Import**.
+
+## Found a bug?
+
+In the app: **Settings → Diagnostics → Report a bug**. It opens a GitHub issue already filled in with the app version, your OS and the error log, which you can check before sending. Reports without a version and OS are closed automatically.
 
 ## Data
 
@@ -74,12 +79,13 @@ Everything shown comes from a real source, either live or a dated snapshot bundl
 
 ## Build from source
 
-Requires Node 20+, pnpm and Rust.
+Requires Node 26, pnpm 12 and Rust (the versions CI uses).
 
 ```sh
 pnpm install
 pnpm tauri dev                          # run the desktop app
-pnpm exec vitest run                    # tests
+pnpm test                               # unit tests
+pnpm e2e                                # end-to-end tests (Playwright, offline)
 pnpm tauri build --bundles appimage     # Linux AppImage
 ./scripts/build-windows.sh              # Windows .exe from Linux (cargo-xwin, clang, lld)
 ```
@@ -92,7 +98,7 @@ node scripts/precondense-guides.mjs     # Garmoth + BD Foundry guides → cheat 
 node scripts/extract-lifeskill.mjs      # BDO Workshop recipes / gathering / royal workshop (~1.5 h, cached)
 ```
 
-Architecture and conventions: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
+Architecture and conventions: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md). Branches, versioning, CI and releases: [`CONTRIBUTING.md`](CONTRIBUTING.md).
 
 ## Credits
 
