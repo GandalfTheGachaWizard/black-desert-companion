@@ -1,5 +1,6 @@
 import { invoke } from "@tauri-apps/api/core";
 import { isTauri } from "./platform";
+import { log } from "./diagnostics";
 
 /**
  * All network access goes through here. Sites (Garmoth, arsha.io, bdocodex, Class Hub) block browser CORS,
@@ -27,21 +28,30 @@ export async function getText(url: string, opts: GetOptions = {}): Promise<HttpR
   const running = inflight.get(k);
   if (running) return running;
   const p = (async (): Promise<HttpResult> => {
-    if (isTauri()) {
-      const r = await invoke<{ body: string; fetched_at: number; from_cache: boolean; stale: boolean; error: string | null }>(
-        "http_get",
-        { url, ttl, force: !!opts.force },
-      );
-      return { body: r.body, fetchedAt: r.fetched_at, fromCache: r.from_cache, stale: r.stale, error: r.error };
-    }
-    const q = new URLSearchParams({ url, ttl: String(ttl), force: opts.force ? "1" : "0" });
-    const res = await fetch(`/__fetch?${q}`);
-    const j = await res.json();
-    if (!res.ok) throw new Error(j.error ?? `HTTP ${res.status}`);
-    return { body: j.body, fetchedAt: j.fetched_at, fromCache: j.from_cache, stale: j.stale, error: j.error };
-  })().finally(() => inflight.delete(k));
+    const r = await fetchText(url, ttl, !!opts.force);
+    if (r.stale) log("warn", "http", `offline copy used for ${host(url)}${r.error ? `: ${r.error}` : ""}`);
+    return r;
+  })().catch((e) => {
+    // the local AI (Ollama) being off is normal, not an error
+    log(url.includes("127.0.0.1:11434") ? "info" : "error", "http", `${host(url)}: ${e instanceof Error ? e.message : String(e)}`);
+    throw e;
+  }).finally(() => inflight.delete(k));
   inflight.set(k, p);
   return p;
+}
+const host = (u: string) => { try { const x = new URL(u); return x.host + x.pathname.slice(0, 60); } catch { return u.slice(0, 80); } };
+
+/** One GET through the desktop backend (Rust, disk cache) or, in a browser, the Vite dev proxy. */
+async function fetchText(url: string, ttl: number, force: boolean): Promise<HttpResult> {
+  if (isTauri()) {
+    const r = await invoke<{ body: string; fetched_at: number; from_cache: boolean; stale: boolean; error: string | null }>("http_get", { url, ttl, force });
+    return { body: r.body, fetchedAt: r.fetched_at, fromCache: r.from_cache, stale: r.stale, error: r.error };
+  }
+  const q = new URLSearchParams({ url, ttl: String(ttl), force: force ? "1" : "0" });
+  const res = await fetch(`/__fetch?${q}`);
+  const j = await res.json();
+  if (!res.ok) throw new Error(j.error ?? `HTTP ${res.status}`);
+  return { body: j.body, fetchedAt: j.fetched_at, fromCache: j.from_cache, stale: j.stale, error: j.error };
 }
 
 export async function getJson<T = unknown>(url: string, opts: GetOptions = {}): Promise<T & {}> {
@@ -98,4 +108,3 @@ export async function clearCache(which: "http" | "img" | "all"): Promise<void> {
   if (isTauri()) await invoke("clear_cache", { which });
   else await fetch(`/__cache?clear=${which}`);
 }
-

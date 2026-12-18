@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from "react";
-import { Bell, Bot, Database, Download, HardDrive, Info, RefreshCw, Scale, Trash2, Upload, User, Volume2 } from "lucide-react";
+import { Bell, Bot, Bug, Copy, Database, Download, HardDrive, Info, RefreshCw, Scale, Trash2, Upload, User, Volume2 } from "lucide-react";
 import { Card, Chip, Modal, NumberField, PageHeader, Select, Stepper, Toggle } from "@/components/ui";
 import { REGIONS, useSettings, type Region } from "@/store/settings";
 import { useAlerts } from "@/store/alerts";
@@ -8,6 +8,8 @@ import { chime, notify } from "@/services/notificationService";
 import { downloadJson, exportAll, importAll, pickJsonFile, resetAll, storageBytes } from "@/services/storageService";
 import { keptShare } from "@/services/marketService";
 import { openUrl } from "@/services/platform";
+import { bugReportUrl, clearLogs, getLogs, logText, onLogs, REPO, systemInfo } from "@/services/diagnostics";
+import { copyText } from "@/services/notificationService";
 import { APP_VERSION } from "@/components/layout/TopBar";
 import { useCharacter } from "@/features/character/store";
 import { syncAll } from "@/features/character/derived";
@@ -39,6 +41,7 @@ export default function SettingsPage() {
           <Ai />
           <Data />
           <Cache />
+          <Diagnostics />
           <About />
         </div>
       </div>
@@ -225,6 +228,36 @@ function Cache() {
 }
 
 // ------------------------------------------------------------------ about
+// ------------------------------------------------------------------ diagnostics
+function Diagnostics() {
+  const [n, setN] = useState(0);
+  useEffect(() => onLogs(() => setN((x) => x + 1)), []);
+  const logs = getLogs();
+  const errors = logs.filter((l) => l.level === "error").length;
+  const s = systemInfo();
+  const [open, setOpen] = useState(false);
+  const [copied, setCopied] = useState(false);
+  void n;
+  return (
+    <Card title={<T icon={<Bug size={14} />}>Diagnostics &amp; bug reports</T>} bodyClass="py-1">
+      <Row label="This install" hint={`${s.os} · ${s.runtime} · ${s.screen}`}><span className="num text-[12.5px]">v{s.version}</span></Row>
+      <Row label="Log" hint={`${logs.length} entries${errors ? `, ${errors} errors` : ""} · errors, warnings and failed requests from this PC; nothing is sent automatically`}>
+        <button type="button" className="btn h-8" onClick={() => setOpen(true)}>View</button>
+        <button type="button" className="btn h-8" onClick={async () => { if (await copyText(logText())) { setCopied(true); setTimeout(() => setCopied(false), 1500); } }}><Copy size={13} />{copied ? "Copied" : "Copy"}</button>
+        <button type="button" className="btn h-8" onClick={() => downloadJson(`bdc-log-${new Date().toISOString().slice(0, 10)}.json`, { info: s, logs })}><Download size={13} />Export</button>
+        <button type="button" className="btn-ghost h-8 px-2" title="Clear the log" onClick={clearLogs}><Trash2 size={13} /></button>
+      </Row>
+      <Row label="Report a bug" hint="Opens a GitHub issue pre-filled with the app version, your OS and the latest log lines. You can edit everything before sending.">
+        <button type="button" className="btn-gold h-8" onClick={() => openUrl(bugReportUrl())}><Bug size={13} />Report a bug</button>
+      </Row>
+      <Row label="Suggest a feature"><button type="button" className="btn h-8" onClick={() => openUrl(`${REPO}/issues/new?template=feature_request.yml`)}>Open</button></Row>
+      <Modal open={open} onClose={() => setOpen(false)} width="max-w-4xl" title="Diagnostics log" footer={<button type="button" className="btn" onClick={() => setOpen(false)}>Close</button>}>
+        <pre className="max-h-[60vh] overflow-auto whitespace-pre-wrap rounded-md border border-line bg-frame p-3 text-[11.5px] text-ink-2">{logText()}</pre>
+      </Modal>
+    </Card>
+  );
+}
+
 function About() {
   const g = grindSnap as unknown as { takenAt: string };
   const b = bossSnap as unknown as { takenAt: string };
