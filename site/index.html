@@ -158,7 +158,7 @@ footer a { color: var(--ink-2); }
         </div>
         <p class="fine">Single file, no installer. Uses Edge WebView2, built into Windows 10 and 11.</p>
       </div>
-      <img class="shot" src="assets/shots/dashboard.webp" alt="Black Desert Companion dashboard: character, world bosses, grind picks, market and best crafts" width="1600" height="1000">
+      <img class="shot" src="assets/screens/dashboard.webp" alt="Black Desert Companion dashboard: character, world bosses, grind picks, market and best crafts" width="1600" height="1000">
     </div>
   </section>
 
@@ -184,7 +184,7 @@ footer a { color: var(--ink-2); }
           <li>Zone cheat sheet and session tracker <span>on every spot</span></li>
         </ul>
       </div>
-      <img class="shot" src="assets/shots/grind.webp" alt="Grind spot detail with buffed silver per hour, trash per hour and gear fit" loading="lazy" width="1600" height="1000">
+      <img class="shot" src="assets/screens/grind.webp" alt="Grind spot detail with buffed silver per hour, trash per hour and gear fit" loading="lazy" width="1600" height="1000">
     </div>
   </section>
 
@@ -201,7 +201,7 @@ footer a { color: var(--ink-2); }
           <li>Royal Workshop <span>profit per workshop hour</span></li>
         </ul>
       </div>
-      <img class="shot" src="assets/shots/lifeskill.webp" alt="Life skills ranking of crafts by silver per hour" loading="lazy" width="1600" height="1000">
+      <img class="shot" src="assets/screens/lifeskill.webp" alt="Life skills ranking of crafts by silver per hour" loading="lazy" width="1600" height="1000">
     </div>
   </section>
 
@@ -217,7 +217,7 @@ footer a { color: var(--ink-2); }
           <li>The full original guides <span>one click away, with images</span></li>
         </ul>
       </div>
-      <img class="shot" src="assets/shots/guides.webp" alt="Black Shrine party cheat sheet with requirements and boss mechanics" loading="lazy" width="1600" height="1000">
+      <img class="shot" src="assets/screens/guides.webp" alt="Black Shrine party cheat sheet with requirements and boss mechanics" loading="lazy" width="1600" height="1000">
     </div>
   </section>
 
@@ -227,7 +227,7 @@ footer a { color: var(--ink-2); }
       <h2 class="display">Everything else you'd keep a browser tab open for.</h2>
       <div class="tabs" role="tablist" aria-label="App pages"></div>
       <p class="caption" aria-live="polite"></p>
-      <img class="shot" id="tour-img" src="assets/shots/bosses.webp" alt="" width="1600" height="1000">
+      <img class="shot" id="tour-img" src="assets/screens/bosses.webp" alt="" width="1600" height="1000">
     </div>
   </section>
 
@@ -280,7 +280,7 @@ pnpm tauri build --bundles appimage</pre>
   const tabs = document.querySelector(".tabs"), img = document.getElementById("tour-img"), cap = document.querySelector(".tour .caption");
   const select = (i) => {
     const [id, name, text] = pages[i];
-    img.src = `assets/shots/${id}.webp`; img.alt = `${name} screenshot`; cap.textContent = text;
+    img.src = `assets/screens/${id}.webp`; img.alt = `${name} screenshot`; cap.textContent = text;
     tabs.querySelectorAll(".tab").forEach((t, k) => { t.setAttribute("aria-selected", String(k === i)); t.tabIndex = k === i ? 0 : -1; });
   };
   pages.forEach(([, name], i) => {
@@ -290,7 +290,7 @@ pnpm tauri build --bundles appimage</pre>
     tabs.appendChild(b);
   });
   select(0);
-  pages.forEach(([id]) => { const p = new Image(); p.src = `assets/shots/${id}.webp`; });
+  pages.forEach(([id]) => { const p = new Image(); p.src = `assets/screens/${id}.webp`; });
 
   const box = document.querySelector(".lightbox"), big = box.querySelector("img");
   document.querySelectorAll("img.shot").forEach((s) => s.addEventListener("click", () => { big.src = s.src; big.alt = s.alt; box.classList.add("open"); }));

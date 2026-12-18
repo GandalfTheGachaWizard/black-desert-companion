@@ -4,7 +4,7 @@ dist
 src-tauri/target
 src-tauri/gen
 *.log
-shots/
+/shots/
 tsconfig.tsbuildinfo
 *.AppImage
 release/
