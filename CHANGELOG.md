@@ -2,6 +2,20 @@
 
 Every release of Black Desert Companion, newest first. Generated from the commit messages when a release is published.
 
+## v0.3.0 (2026-12-18)
+
+### Features
+- changelog for every release and a Ko-fi link to support development (f64c794)
+- in-game style Central Market view with every category and sub-category (e58eea8)
+- market history with price, stock and units sold per day over 24h / 7d / 30d / 3 months (180be9f)
+- sortable columns in Life Skills (best silver/h, gathering, Royal Workshop) (a4a4e21)
+- reminder when a new version is available (top-bar badge, one notification per version) (17b2190)
+- gear worth uses Garmoth's Gear Planner valuation (unsellable endgame gear, caphras, crystals, lightstones, reforge stones) (45301b9)
+
+### Fixes
+- Linux app no longer gets HTTP 403 from Garmoth (bundled up-to-date OpenSSL instead of the build machine's 3.0.2) (229be6f)
+- Garmoth data loads again when Cloudflare refuses a request (HTTP 403 retries); local AI options removed, cheat sheets ship with each release (ae993f7)
+
 ## v0.2.0 (2026-12-18)
 
 ### Features
