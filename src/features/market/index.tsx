@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ArrowDown, ArrowUp, Bell, Flame, MoreHorizontal, RefreshCw, Star } from "lucide-react";
 import { lastDays, maxEnhance, quoteFor, searchItems, type ItemInfo } from "@/services/marketService";
-import { Card, Empty, ErrorBox, Loading, PageHeader, Pill, SearchInput, Select, SourceNote, Toggle, cx } from "@/components/ui";
+import { Card, Empty, ErrorBox, Loading, PageHeader, Pill, PillGroup, SearchInput, Select, SourceNote, Toggle, cx } from "@/components/ui";
 import { REGIONS, useSettings, type Region } from "@/store/settings";
 import { setParams, useRoute } from "@/app/router";
 import { ago, int, pct, silver } from "@/lib/format";
@@ -11,6 +11,7 @@ import { ensureQuotes, histKey, loadHot, refreshQuotes, useMarketData } from "./
 import { useRows } from "./rows";
 import { CATEGORIES, enhLabel, filterRows, sortRows, type CategoryFilter, type Row, type SortKey, type WatchCategory } from "./logic";
 import { Inspector, ItemIcon } from "./Inspector";
+import { MarketGame } from "./MarketGame";
 import { Sparkline } from "./Sparkline";
 
 export default function MarketPage() {
@@ -79,7 +80,11 @@ export default function MarketPage() {
   return (
     <div className="flex h-full min-h-[640px] flex-col">
       <PageHeader title="Marketplace Tracker"
-        subtitle={<>Live Central Market prices via arsha.io · {data.fetchedAt ? `updated ${ago(data.fetchedAt)}` : "loading"} · auto-refresh every {refreshMin} min</>} />
+        subtitle={<>Live Central Market prices via arsha.io · {data.fetchedAt ? `updated ${ago(data.fetchedAt)}` : "loading"} · auto-refresh every {refreshMin} min</>}>
+        <PillGroup<"classic" | "game"> value={m.layout ?? "classic"} onChange={(v) => m.set({ layout: v })}
+          options={[{ id: "classic", label: "Tracker" }, { id: "game", label: "In-game market" }]} />
+      </PageHeader>
+      {m.layout === "game" ? <MarketGame /> : <>
 
       {/* top strip */}
       <Card className="mb-4" bodyClass="p-3">
@@ -129,6 +134,7 @@ export default function MarketPage() {
             : <Card className="h-full"><Empty title="Select an item">Click a row to see depth, history, alerts and the tax calculator.</Empty></Card>}
         </div>
       </div>
+      </>}
     </div>
   );
 }

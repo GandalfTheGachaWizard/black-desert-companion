@@ -135,6 +135,14 @@ export async function getOrders(id: number, sid: number, region: Region): Promis
   return (d?.orders ?? []).sort((a, b) => a.price - b.price);
 }
 
+// ------------------------------------------------------------------ browse by in-game category
+export interface ListItem { id: number; name: string; currentStock: number; totalTrades: number; basePrice: number; mainCategory: number; subCategory: number }
+/** Every item listed in one Central Market sub-category (the in-game category tree, src/data/market-categories.json). */
+export async function getCategoryList(main: number, sub: number, region: Region, force = false): Promise<{ items: ListItem[]; fetchedAt: number; stale: boolean }> {
+  const res = await arsha<ListItem[] | { status?: number }>(`/v2/${r(region)}/GetWorldMarketList?mainCategory=${main}&subCategory=${sub}&lang=en`, QUOTE_TTL, force);
+  return { items: Array.isArray(res.data) ? res.data : [], fetchedAt: res.fetchedAt, stale: res.stale };
+}
+
 export interface HotItem { id: number; sid: number; name: string; basePrice: number; currentStock: number; lastSoldPrice: number; priceChangeDirection: number; priceChangeValue?: number }
 export async function getHotList(region: Region, force = false): Promise<HotItem[]> {
   try {

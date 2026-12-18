@@ -1,0 +1,866 @@
+{
+ "source": "Central Market category ids (arsha.io GetWorldMarketList); names from Garmoth's market tree, corrected against live listings (scripts/check-market-categories.mjs)",
+ "checkedAt": "2026-12-18T18:26:42.845Z",
+ "categories": [
+  {
+   "id": 1,
+   "name": "Main Weapon",
+   "sub": [
+    {
+     "id": 1,
+     "name": "Longsword"
+    },
+    {
+     "id": 2,
+     "name": "Longbow"
+    },
+    {
+     "id": 3,
+     "name": "Amulet"
+    },
+    {
+     "id": 4,
+     "name": "Axe"
+    },
+    {
+     "id": 5,
+     "name": "Shortsword"
+    },
+    {
+     "id": 6,
+     "name": "Blade"
+    },
+    {
+     "id": 7,
+     "name": "Staff"
+    },
+    {
+     "id": 8,
+     "name": "Kriegsmesser"
+    },
+    {
+     "id": 9,
+     "name": "Gauntlet"
+    },
+    {
+     "id": 10,
+     "name": "Crescent Pendulum"
+    },
+    {
+     "id": 11,
+     "name": "Crossbow"
+    },
+    {
+     "id": 12,
+     "name": "Florang"
+    },
+    {
+     "id": 13,
+     "name": "Battle Axe"
+    },
+    {
+     "id": 14,
+     "name": "Shamshir"
+    },
+    {
+     "id": 15,
+     "name": "Morning Star"
+    },
+    {
+     "id": 16,
+     "name": "Kyve"
+    },
+    {
+     "id": 17,
+     "name": "Serenaca"
+    },
+    {
+     "id": 18,
+     "name": "Slayer"
+    },
+    {
+     "id": 19,
+     "name": "Swallowtail Fan"
+    },
+    {
+     "id": 20,
+     "name": "Foxtail Charm"
+    },
+    {
+     "id": 21,
+     "name": "Hammers"
+    },
+    {
+     "id": 22,
+     "name": "Hwando"
+    },
+    {
+     "id": 23,
+     "name": "Revolvers"
+    },
+    {
+     "id": 24,
+     "name": "Power Pole"
+    },
+    {
+     "id": 25,
+     "name": "Sacramentum"
+    }
+   ]
+  },
+  {
+   "id": 5,
+   "name": "Sub Weapon",
+   "sub": [
+    {
+     "id": 1,
+     "name": "Shield"
+    },
+    {
+     "id": 2,
+     "name": "Dagger"
+    },
+    {
+     "id": 3,
+     "name": "Talisman"
+    },
+    {
+     "id": 4,
+     "name": "Ornamental Knot"
+    },
+    {
+     "id": 5,
+     "name": "Trinket"
+    },
+    {
+     "id": 6,
+     "name": "Horn Bow"
+    },
+    {
+     "id": 7,
+     "name": "Kunai"
+    },
+    {
+     "id": 8,
+     "name": "Shuriken"
+    },
+    {
+     "id": 9,
+     "name": "Vambrace"
+    },
+    {
+     "id": 10,
+     "name": "Noble Sword"
+    },
+    {
+     "id": 11,
+     "name": "Ra'ghon"
+    },
+    {
+     "id": 12,
+     "name": "Vitclari"
+    },
+    {
+     "id": 13,
+     "name": "Haladie"
+    },
+    {
+     "id": 14,
+     "name": "Quoratum"
+    },
+    {
+     "id": 15,
+     "name": "Mareca"
+    },
+    {
+     "id": 16,
+     "name": "Shard"
+    },
+    {
+     "id": 17,
+     "name": "Do Stave"
+    },
+    {
+     "id": 18,
+     "name": "Binyeo Knife"
+    },
+    {
+     "id": 19,
+     "name": "Gravity Cores"
+    },
+    {
+     "id": 20,
+     "name": "Gombangdae"
+    },
+    {
+     "id": 21,
+     "name": "Shotgun"
+    },
+    {
+     "id": 22,
+     "name": "Gourd Bottle"
+    },
+    {
+     "id": 23,
+     "name": "Clavis"
+    },
+    {
+     "id": 24,
+     "name": "Hexround"
+    }
+   ]
+  },
+  {
+   "id": 10,
+   "name": "Awakening Weapon",
+   "sub": [
+    {
+     "id": 1,
+     "name": "Great Sword"
+    },
+    {
+     "id": 2,
+     "name": "Scythe"
+    },
+    {
+     "id": 3,
+     "name": "Iron Buster"
+    },
+    {
+     "id": 4,
+     "name": "Kamasylven Sword"
+    },
+    {
+     "id": 5,
+     "name": "Celestial Bo Staff"
+    },
+    {
+     "id": 6,
+     "name": "Lancia"
+    },
+    {
+     "id": 7,
+     "name": "Crescent Blade"
+    },
+    {
+     "id": 8,
+     "name": "Kerispear"
+    },
+    {
+     "id": 9,
+     "name": "Sura Katana"
+    },
+    {
+     "id": 10,
+     "name": "Sah Chakram"
+    },
+    {
+     "id": 11,
+     "name": "Aad Sphera"
+    },
+    {
+     "id": 12,
+     "name": "Godr Sphera"
+    },
+    {
+     "id": 13,
+     "name": "Vediant"
+    },
+    {
+     "id": 14,
+     "name": "Gardbrace"
+    },
+    {
+     "id": 15,
+     "name": "Cestus"
+    },
+    {
+     "id": 16,
+     "name": "Crimson Glaives"
+    },
+    {
+     "id": 17,
+     "name": "Greatbow"
+    },
+    {
+     "id": 19,
+     "name": "Jordun"
+    },
+    {
+     "id": 20,
+     "name": "Dual Glaives"
+    },
+    {
+     "id": 21,
+     "name": "Sting"
+    },
+    {
+     "id": 22,
+     "name": "Kibelius"
+    },
+    {
+     "id": 23,
+     "name": "Patraca"
+    },
+    {
+     "id": 24,
+     "name": "Trion"
+    },
+    {
+     "id": 25,
+     "name": "Soul Tome"
+    },
+    {
+     "id": 26,
+     "name": "Foxtail Fans"
+    },
+    {
+     "id": 27,
+     "name": "Sledgehammer"
+    },
+    {
+     "id": 28,
+     "name": "Enlightened Blade"
+    },
+    {
+     "id": 29,
+     "name": "Lil' Devil"
+    },
+    {
+     "id": 30,
+     "name": "Jade Pillar"
+    },
+    {
+     "id": 31,
+     "name": "Purgatum"
+    }
+   ]
+  },
+  {
+   "id": 15,
+   "name": "Armor",
+   "sub": [
+    {
+     "id": 1,
+     "name": "Helmet"
+    },
+    {
+     "id": 2,
+     "name": "Armor"
+    },
+    {
+     "id": 3,
+     "name": "Gloves"
+    },
+    {
+     "id": 4,
+     "name": "Shoes"
+    },
+    {
+     "id": 5,
+     "name": "Functional Clothes"
+    },
+    {
+     "id": 6,
+     "name": "Crafted Clothes"
+    }
+   ]
+  },
+  {
+   "id": 20,
+   "name": "Accessories",
+   "sub": [
+    {
+     "id": 1,
+     "name": "Ring"
+    },
+    {
+     "id": 2,
+     "name": "Necklace"
+    },
+    {
+     "id": 3,
+     "name": "Earring"
+    },
+    {
+     "id": 4,
+     "name": "Belt"
+    }
+   ]
+  },
+  {
+   "id": 85,
+   "name": "Lightstone",
+   "sub": [
+    {
+     "id": 1,
+     "name": "Lightstone of Fire"
+    },
+    {
+     "id": 2,
+     "name": "Lightstone of Earth"
+    },
+    {
+     "id": 3,
+     "name": "Lightstone of Wind"
+    },
+    {
+     "id": 4,
+     "name": "Lightstone of Flora"
+    },
+    {
+     "id": 5,
+     "name": "Special Lightstone"
+    },
+    {
+     "id": 6,
+     "name": "Artifacts"
+    }
+   ]
+  },
+  {
+   "id": 25,
+   "name": "Material",
+   "sub": [
+    {
+     "id": 1,
+     "name": "Ore/Gem"
+    },
+    {
+     "id": 2,
+     "name": "Timber/Plants"
+    },
+    {
+     "id": 3,
+     "name": "Seeds/Hyphae"
+    },
+    {
+     "id": 4,
+     "name": "Fruit"
+    },
+    {
+     "id": 5,
+     "name": "Vegetables"
+    },
+    {
+     "id": 6,
+     "name": "Grain"
+    },
+    {
+     "id": 7,
+     "name": "Seafood"
+    },
+    {
+     "id": 8,
+     "name": "Meat"
+    },
+    {
+     "id": 9,
+     "name": "Hide"
+    },
+    {
+     "id": 10,
+     "name": "Blood"
+    },
+    {
+     "id": 11,
+     "name": "Misc."
+    }
+   ]
+  },
+  {
+   "id": 30,
+   "name": "Enhancement/Upgrade",
+   "sub": [
+    {
+     "id": 1,
+     "name": "Black Stone"
+    },
+    {
+     "id": 2,
+     "name": "Upgrade"
+    },
+    {
+     "id": 3,
+     "name": "Reforge"
+    }
+   ]
+  },
+  {
+   "id": 35,
+   "name": "Consumable",
+   "sub": [
+    {
+     "id": 1,
+     "name": "Elixir (Offensive)"
+    },
+    {
+     "id": 2,
+     "name": "Elixir (Defensive)"
+    },
+    {
+     "id": 3,
+     "name": "Elixir (Functional)"
+    },
+    {
+     "id": 4,
+     "name": "Food"
+    },
+    {
+     "id": 5,
+     "name": "Special Food"
+    },
+    {
+     "id": 6,
+     "name": "Potion"
+    },
+    {
+     "id": 7,
+     "name": "Siege Items"
+    },
+    {
+     "id": 8,
+     "name": "Item Parts"
+    },
+    {
+     "id": 9,
+     "name": "Other Consumables"
+    }
+   ]
+  },
+  {
+   "id": 40,
+   "name": "Life Tools",
+   "sub": [
+    {
+     "id": 1,
+     "name": "Lumbering Axe"
+    },
+    {
+     "id": 2,
+     "name": "Fluid Collector"
+    },
+    {
+     "id": 3,
+     "name": "Butcher Knife"
+    },
+    {
+     "id": 4,
+     "name": "Pickaxe"
+    },
+    {
+     "id": 5,
+     "name": "Hoe"
+    },
+    {
+     "id": 6,
+     "name": "Tanning Knife"
+    },
+    {
+     "id": 7,
+     "name": "Fishing Tools"
+    },
+    {
+     "id": 8,
+     "name": "Matchlock"
+    },
+    {
+     "id": 9,
+     "name": "Alchemy/Cooking"
+    },
+    {
+     "id": 10,
+     "name": "Other Tools"
+    }
+   ]
+  },
+  {
+   "id": 45,
+   "name": "Alchemy Stone",
+   "sub": [
+    {
+     "id": 1,
+     "name": "Destruction"
+    },
+    {
+     "id": 2,
+     "name": "Protection"
+    },
+    {
+     "id": 3,
+     "name": "Life"
+    },
+    {
+     "id": 4,
+     "name": "Spirit Stone"
+    }
+   ]
+  },
+  {
+   "id": 50,
+   "name": "Magic Crystal",
+   "sub": [
+    {
+     "id": 1,
+     "name": "Attack Crystal"
+    },
+    {
+     "id": 2,
+     "name": "Defense Crystal"
+    },
+    {
+     "id": 3,
+     "name": "Functional Crystal"
+    },
+    {
+     "id": 4,
+     "name": "Combined Crystal"
+    }
+   ]
+  },
+  {
+   "id": 55,
+   "name": "Pearl Items",
+   "sub": [
+    {
+     "id": 1,
+     "name": "Male Outfits (Set)"
+    },
+    {
+     "id": 2,
+     "name": "Female Outfits (Set)"
+    },
+    {
+     "id": 3,
+     "name": "Male Outfits (Piece)"
+    },
+    {
+     "id": 4,
+     "name": "Female Outfits (Piece)"
+    },
+    {
+     "id": 5,
+     "name": "Outfit Boxes"
+    },
+    {
+     "id": 6,
+     "name": "Functional"
+    },
+    {
+     "id": 7,
+     "name": "Mount"
+    },
+    {
+     "id": 8,
+     "name": "Pet"
+    }
+   ]
+  },
+  {
+   "id": 60,
+   "name": "Dye",
+   "sub": [
+    {
+     "id": 1,
+     "name": "Basic"
+    },
+    {
+     "id": 2,
+     "name": "Olvian"
+    },
+    {
+     "id": 3,
+     "name": "Velian"
+    },
+    {
+     "id": 4,
+     "name": "Heidelian"
+    },
+    {
+     "id": 5,
+     "name": "Keplanian"
+    },
+    {
+     "id": 6,
+     "name": "Calpheonian"
+    },
+    {
+     "id": 7,
+     "name": "Mediahn"
+    },
+    {
+     "id": 8,
+     "name": "Valencian"
+    }
+   ]
+  },
+  {
+   "id": 65,
+   "name": "Mount",
+   "sub": [
+    {
+     "id": 1,
+     "name": "Registration"
+    },
+    {
+     "id": 2,
+     "name": "Feed"
+    },
+    {
+     "id": 3,
+     "name": "Champron"
+    },
+    {
+     "id": 4,
+     "name": "Barding"
+    },
+    {
+     "id": 5,
+     "name": "Saddle"
+    },
+    {
+     "id": 6,
+     "name": "Stirrups"
+    },
+    {
+     "id": 7,
+     "name": "Horseshoe"
+    },
+    {
+     "id": 9,
+     "name": "(Elephant) Stirrups"
+    },
+    {
+     "id": 10,
+     "name": "(Elephant) Armor"
+    },
+    {
+     "id": 11,
+     "name": "(Elephant) Mask"
+    },
+    {
+     "id": 12,
+     "name": "(Elephant) Saddle"
+    },
+    {
+     "id": 13,
+     "name": "Courser Training"
+    }
+   ]
+  },
+  {
+   "id": 70,
+   "name": "Ship",
+   "sub": [
+    {
+     "id": 1,
+     "name": "Registration"
+    },
+    {
+     "id": 2,
+     "name": "Cargo"
+    },
+    {
+     "id": 3,
+     "name": "Prow"
+    },
+    {
+     "id": 4,
+     "name": "Decoration"
+    },
+    {
+     "id": 5,
+     "name": "Totem"
+    },
+    {
+     "id": 6,
+     "name": "Prow Statue"
+    },
+    {
+     "id": 7,
+     "name": "Plating"
+    },
+    {
+     "id": 8,
+     "name": "Cannon"
+    },
+    {
+     "id": 9,
+     "name": "Sail"
+    }
+   ]
+  },
+  {
+   "id": 75,
+   "name": "Wagon",
+   "sub": [
+    {
+     "id": 1,
+     "name": "Registration"
+    },
+    {
+     "id": 2,
+     "name": "Wheel"
+    },
+    {
+     "id": 3,
+     "name": "Cover"
+    },
+    {
+     "id": 4,
+     "name": "Flag"
+    },
+    {
+     "id": 5,
+     "name": "Emblem"
+    },
+    {
+     "id": 6,
+     "name": "Lamp"
+    }
+   ]
+  },
+  {
+   "id": 80,
+   "name": "Furniture",
+   "sub": [
+    {
+     "id": 1,
+     "name": "Bed"
+    },
+    {
+     "id": 2,
+     "name": "Bedside Table/Table"
+    },
+    {
+     "id": 3,
+     "name": "Wardrobe/Bookshelf"
+    },
+    {
+     "id": 4,
+     "name": "Sofa/Chair"
+    },
+    {
+     "id": 5,
+     "name": "Chandelier"
+    },
+    {
+     "id": 6,
+     "name": "Floor/Carpet"
+    },
+    {
+     "id": 7,
+     "name": "Wall/Curtain"
+    },
+    {
+     "id": 8,
+     "name": "Decoration"
+    },
+    {
+     "id": 9,
+     "name": "Others"
+    }
+   ]
+  }
+ ]
+}

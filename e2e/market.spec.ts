@@ -18,4 +18,17 @@ test.describe("Marketplace Tracker", () => {
     await expect.poll(() => rows.count()).toBeLessThan(all);
     await expect(rows.filter({ hasText: "Deboreka" }).first()).toBeVisible();
   });
+
+  test("the in-game market view lists every Central Market category and your watchlist", async ({ app, page }) => {
+    await app.open("market");
+    const main = page.locator("main");
+    await main.getByRole("button", { name: "In-game market" }).click();
+    const nav = main.getByRole("navigation", { name: "Market categories" });
+    for (const c of ["Main Weapon", "Awakening Weapon", "Lightstone", "Material", "Enhancement/Upgrade", "Pearl Items", "Dye", "Furniture"]) await expect(nav.getByRole("button", { name: c })).toBeVisible();
+    await expect(main.getByRole("row").filter({ hasText: "Black Stone" }).first()).toBeVisible(); // watchlist from the snapshot
+    await nav.getByRole("button", { name: "Material" }).click();
+    await expect(nav.getByRole("button", { name: "Seafood" })).toBeVisible();
+    await main.getByRole("button", { name: "Tracker" }).click();
+    await expect(main.getByRole("columnheader", { name: "24h", exact: true })).toBeVisible();
+  });
 });
