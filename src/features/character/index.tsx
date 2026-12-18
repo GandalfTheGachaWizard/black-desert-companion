@@ -253,9 +253,17 @@ function StatBreakdown({ char, preset }: { char: Character; preset: Preset }) {
       </Card>
       <div className="grid grid-cols-2 gap-3 @max-[500px]:grid-cols-1">
         <Card bodyClass="p-3">
-          <div className="text-[11.5px] text-ink-2">Gear worth (Central Market)</div>
+          <div className="text-[11.5px] text-ink-2" title={worth.source === "garmoth" ? "Garmoth Gear Planner valuation: each piece at the cheapest of its market price, enhancing it from the level below (failstacks, materials, crons, repairs, lost items) or crafting it, plus caphras, crystals, lightstones and reforge stones" : undefined}>
+            Gear worth {worth.source === "garmoth" ? "(Garmoth valuation)" : "(Central Market)"}
+          </div>
           <div className="num title-display text-[24px] font-semibold text-gold-hi">{worth.loading ? "…" : silver(worth.total)}</div>
-          <div className="text-[11px] text-ink-3">{worth.priced} priced · {worth.unpriced} not on the market at that level</div>
+          {worth.detail ? (
+            <div className="text-[11px] text-ink-3">
+              gear {silver(worth.detail.gear)}{worth.detail.caphras > 0 && ` · caphras ${silver(worth.detail.caphras)}`}{worth.detail.crystals > 0 && ` · crystals ${silver(worth.detail.crystals)}`}
+              {worth.detail.lightstones > 0 && ` · lightstones ${silver(worth.detail.lightstones)}`}{worth.detail.reforge > 0 && ` · reforge ${silver(worth.detail.reforge)}`}
+              {worth.unpriced > 0 && ` · ${worth.unpriced} piece${worth.unpriced === 1 ? "" : "s"} without a value`}
+            </div>
+          ) : <div className="text-[11px] text-ink-3">{worth.priced} priced · {worth.unpriced} not on the market at that level</div>}
         </Card>
         <Card bodyClass="p-3">
           <div className="flex items-center text-[11.5px] text-ink-2">Stats source

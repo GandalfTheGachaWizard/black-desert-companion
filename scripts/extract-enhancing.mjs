@@ -7,6 +7,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import vm from "node:vm";
+import { execFileSync } from "node:child_process";
 
 const UA = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
 const NUXT = "https://assets.garmoth.com/_static/_nuxt/";
@@ -15,8 +16,10 @@ const OUT = new URL("../src/data/enhancing.json", import.meta.url);
 
 async function get(url) {
   const r = await fetch(url, { headers: { "User-Agent": UA } });
-  if (!r.ok) throw new Error(`${r.status} ${url}`);
-  return r.text();
+  if (r.ok) return r.text();
+  // Garmoth's Cloudflare rejects Node's TLS fingerprint on HTML pages; curl gets through
+  if (r.status === 403) return execFileSync("curl", ["-sfL", "-A", UA, url], { encoding: "utf8", maxBuffer: 64 << 20 });
+  throw new Error(`${r.status} ${url}`);
 }
 async function chunk(name) {
   try {
@@ -84,6 +87,23 @@ const defaultPrices = vals.find((v) => v && typeof v === "object" && "cronStone"
 const materialIds = vals.find((v) => v && typeof v === "object" && "blackstone" in v && typeof v.blackstone === "number" && "caphras" in v);
 const stackTables = vals.find((v) => v && typeof v === "object" && Object.values(v).every((x) => Array.isArray(x?.stacks)));
 const numbers = Object.entries(cExp).filter(([, v]) => typeof v === "number").map(([, v]) => v);
+// failstack building blocks used by Garmoth's gear valuation (cheapest cost to reach each failstack)
+const blackstoneStacks = vals.find((v) => Array.isArray(v) && Array.isArray(v[0]) && v[0][0] === 0 && v[0].length === 3);
+const fsLists = vals.filter((v) => Array.isArray(v) && v[0] && typeof v[0] === "object" && "fs" in v[0] && "count" in v[0]);
+const despairStacks = fsLists.find((v) => v[0].fs === 50);
+const primordialStacks = fsLists.find((v) => v[0].fs === 110);
+// material 821425 ("Dusk" accessory material): price = Σ amount × material, per accessory type
+// The module only exports the cost function, so read its coefficients by probing it with unit prices.
+const duskFn = vals.find((v) => typeof v === "function" && v.length === 2 && /\.dusk\b/.test(String(v)) && (() => { try { return typeof v({ duskRing: 1, caphras: 0, magicalShard: 0, essenceOfDawn: 0 }, 8) === "number"; } catch { return false; } })());
+const duskMaterials = {}; // accessory item type → { material key: amount }
+if (duskFn) {
+  const keys = ["duskNecklace", "duskEarring", "duskRing", "duskBelt", "caphras", "magicalShard", "essenceOfDawn"];
+  for (let type = 0; type <= 20; type++) {
+    const m = {};
+    for (const k of keys) { const amt = duskFn(Object.fromEntries(keys.map((x) => [x, x === k ? 1 : 0])), type); if (amt) m[k] = amt; }
+    if (Object.keys(m).length) duskMaterials[type] = m;
+  }
+}
 
 // 3) caphras tables (caphras calculator route → data module with {18|19|20: {family: {caphras[], stats[]}}})
 const caphPage = await routeChunk(entrySrc, "caphras-calculator");
@@ -97,6 +117,7 @@ const label = (k) => en.match(new RegExp(`[,{]${k}:\`([^\`]*)\``))?.[1] ?? k.rep
 const caphrasNames = {};
 for (const lv of Object.values(caphras)) for (const k of Object.keys(lv)) caphrasNames[k] = label(k);
 
+if (!blackstoneStacks || !despairStacks || !primordialStacks || !Object.keys(duskMaterials).length) throw new Error("failstack tables not found (Garmoth layout changed?)");
 if (!groups || !defaultPrices || !materialIds || !stackTables || !caphras) throw new Error("extraction incomplete (Garmoth layout changed?)");
 const out = {
   source: "https://garmoth.com/enhancing-simulator, /failstack-optimizer, /caphras-calculator (Garmoth JS modules)",
@@ -107,6 +128,10 @@ const out = {
   defaultPrices,
   materialIds: { ...materialIds, cronStone: numbers.includes(16080) ? 16080 : null, memoryFragment: numbers.includes(44195) ? 44195 : null },
   stackTables,
+  blackstoneStacks,
+  despairStacks,
+  primordialStacks,
+  duskMaterials,
   caphras,
   caphrasNames,
 };

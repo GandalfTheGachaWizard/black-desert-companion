@@ -6,6 +6,7 @@ import { useCharacter } from "./store";
 import { useCharView } from "./derived";
 import { ensureGarmoth, useGarmothData } from "./useGarmoth";
 import { classByGid, gearIds, gearWorth, SLOTS, type Spec } from "./logic";
+import { gearWorth as gearWorthGarmoth, type GearWorth, type ValuationDb } from "./worth";
 
 export { GearWheel } from "./GearWheel";
 
@@ -37,15 +38,25 @@ export function useActiveCharacter(): null | {
   }, [char, preset, stats, db]);
 }
 
-/** Market value of the shown preset's gear (each piece at its exact enhancement band, arsha.io). */
+/**
+ * Worth of the shown preset's gear. Primary: Garmoth's Gear Planner valuation (worth.ts: cheapest of market / enhance /
+ * craft / upgrade, plus caphras, crystals, lightstones and reforge stones), so endgame pieces that can't be bought still
+ * get a value. Fallback while Garmoth's price table is unavailable: each piece at its exact market band (arsha.io).
+ */
 interface WorthCache { key: string; quotes: Record<number, Band[]>; loading: boolean }
 const useWorthCache = create<WorthCache>()(() => ({ key: "", quotes: {}, loading: false }));
 
-export function useGearWorth(charKey?: string | null): { total: number; priced: number; unpriced: number; loading: boolean } {
+export interface GearWorthView { total: number; priced: number; unpriced: number; loading: boolean; source: "garmoth" | "market"; detail: GearWorth | null }
+
+export function useGearWorth(charKey?: string | null): GearWorthView {
   const mainKey = useCharacter((s) => s.mainKey);
   const { preset } = useCharView(charKey === undefined ? mainKey : charKey);
   const region = useSettings((s) => s.region);
-  const ids = preset ? gearIds(preset.gear) : [];
+  const db = useGarmothData((s) => s.db);
+  const gLoading = useGarmothData((s) => s.loading);
+  useEffect(() => void ensureGarmoth(), []);
+  const hasTable = !!db && !!db.prices && Object.keys(db.prices).length > 0;
+  const ids = preset && !hasTable && !gLoading ? gearIds(preset.gear) : [];
   const key = `${region}:${ids.join(",")}`;
   const cache = useWorthCache();
   useEffect(() => {
@@ -57,7 +68,13 @@ export function useGearWorth(charKey?: string | null): { total: number; priced: 
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key]);
   return useMemo(() => {
-    if (!preset) return { total: 0, priced: 0, unpriced: 0, loading: false };
-    return { ...gearWorth(preset.gear, cache.quotes), loading: cache.loading };
-  }, [preset, cache.quotes, cache.loading]);
+    if (!preset) return { total: 0, priced: 0, unpriced: 0, loading: false, source: "market", detail: null };
+    if (hasTable && db) {
+      const vdb: ValuationDb = { items: db.items, prices: db.prices!, crystalPrice: (id) => db.sockets.get(id)?.price ?? 0 };
+      const w = gearWorthGarmoth(preset.gear, vdb, preset.crystals);
+      const pieces = w.pieces.filter((p) => p.id);
+      return { total: w.total, priced: pieces.length - w.unvalued, unpriced: w.unvalued, loading: false, source: "garmoth", detail: w };
+    }
+    return { ...gearWorth(preset.gear, cache.quotes), loading: gLoading || cache.loading, source: "market", detail: null };
+  }, [preset, db, hasTable, gLoading, cache.quotes, cache.loading]);
 }

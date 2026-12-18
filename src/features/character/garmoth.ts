@@ -12,15 +12,17 @@ import { characterFromGarmoth, type BuffDef, type Character, type Db, type Garmo
  */
 const API = "https://api.garmoth.com/api";
 const DAY = 24 * 3600;
-// Stats/icons are identical in every region; Garmoth's region only changes its bundled prices (we use arsha for prices).
-const gRegion = (_r: Region) => "eu";
+// Stats/icons are identical in every region; the region only changes Garmoth's price table (used for gear worth).
+const gRegion = (r: Region) => (r === "asia" ? "sea" : r);
 
 export const garmothImg = (path: string | null | undefined) => (path ? `${ASSETS}/img/${path}` : null);
 export const placeholderImg = (name: string) => `${ASSETS}/icons/placeholder/${name}.png`;
 
-let dbPromise: Promise<Db & { fetchedAt: number; stale: boolean }> | null = null;
+let dbPromise: Promise<Db & { fetchedAt: number; stale: boolean; region: string }> | null = null;
+let dbRegion: Region | null = null;
 export function loadDb(region: Region, force = false) {
-  if (dbPromise && !force) return dbPromise;
+  if (dbPromise && !force && dbRegion === region) return dbPromise;
+  dbRegion = region;
   const reg = gRegion(region);
   dbPromise = (async () => {
     const [items, crystals] = await Promise.all([
@@ -38,6 +40,10 @@ export function loadDb(region: Region, force = false) {
         enhGroup: v.chance === null || v.chance === undefined ? null : Number(v.chance),
         cron: v.cron ? (Array.isArray(v.cron) ? Object.fromEntries(v.cron.map((c: number, i: number) => [i, c])) : v.cron) : null,
         sorting: Number(v.sorting) || 0,
+        craft: Array.isArray(v.craft) ? v.craft : null,
+        parentId: v.parent_id ? Number(v.parent_id) : null,
+        transform: Array.isArray(v.transform) ? v.transform.map(Number) : null,
+        caphrasCategory: v.caphras_category ?? null,
       });
     }
     const sockMap = new Map<number, SocketDef>();
@@ -46,9 +52,11 @@ export function loadDb(region: Region, force = false) {
       sockMap.set(Number(v.main_key), {
         id: Number(v.main_key), name: v.lang ?? v.name, rarity: Number(v.rarity) || 0, type: Number(v.type) || 0, img: v.img ?? null,
         stats: Array.isArray(v.stats) ? {} : v.stats ?? {}, lightstone: !!Number(v.is_lightstone),
+        group: v.group ?? null, price: v.price === null || v.price === undefined ? null : Number(v.price), hidden: !!Number(v.hidden), sorting: Number(v.sorting) || 0,
       });
     }
-    return { items: itemMap, sockets: sockMap, fetchedAt: Math.min(items.fetchedAt, crystals.fetchedAt) * 1000, stale: items.stale || crystals.stale };
+    const prices = (JSON.parse(items.body).prices ?? {}) as Record<string, number>;
+    return { items: itemMap, sockets: sockMap, prices, region: reg, fetchedAt: Math.min(items.fetchedAt, crystals.fetchedAt) * 1000, stale: items.stale || crystals.stale };
   })();
   dbPromise.catch(() => { dbPromise = null; });
   return dbPromise;

@@ -79,7 +79,7 @@ function TopTiles() {
         )}
       </Card>
       <Tile icon={<Gem size={18} />} label="Gear Score" value={gs ? int(gs) : "–"} sub={ch ? "(AP + AAP) / 2 + DP" : "no character"} onClick={() => navigate("character")} />
-      <Tile icon={<Coins size={18} />} label="Gear Worth" value={worth.loading ? "…" : worth.total ? silver(worth.total) : "–"} sub={worth.priced || worth.unpriced ? `${worth.priced} priced${worth.unpriced ? `, ${worth.unpriced} not on market` : ""}` : "market value of your pieces"} onClick={() => navigate("character")} />
+      <Tile icon={<Coins size={18} />} label="Gear Worth" value={worth.loading ? "…" : worth.total ? silver(worth.total) : "–"} sub={worth.source === "garmoth" ? `Garmoth valuation${worth.unpriced ? ` · ${worth.unpriced} without a value` : ""}` : worth.priced || worth.unpriced ? `${worth.priced} priced${worth.unpriced ? `, ${worth.unpriced} not on market` : ""}` : "market value of your pieces"} onClick={() => navigate("character")} />
       <Tile icon={<Timer size={18} />} label="Next World Boss" value={next ? duration(next.when - now) : "–"} sub={next ? `${next.bosses.map((b) => b.name).join(" & ")} · ${timeFmt(new Date(next.when))}` : "loading schedule…"} onClick={() => navigate("bosses")} />
       <Tile icon={<ShieldHalf size={18} />} label={war ? (war.when <= now ? `${war.kind} · live` : `Next ${war.kind}`) : "Next war"} value={war ? (war.when <= now ? duration(war.endsAt - now) : duration(war.when - now)) : "–"} sub={war ? `${war.label} · ${dayTimeFmt(new Date(war.when))}` : "set your war schedule in World Boss Timer"} onClick={() => navigate("bosses")} />
     </div>

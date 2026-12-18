@@ -144,10 +144,14 @@ export function mergeSync(old: Character | undefined, fresh: Character): Charact
 }
 
 // ------------------------------------------------------------------ stats
+export interface CraftRecipe { ids: number[]; qty: number; enhlvl: number; to_lvl?: number }
 export interface ItemDef { id: number; name: string; rarity: number; type: number; img: string | null; enh: Record<string, number>[]; sockets: number; group: string | null; classes: number[] | null;
-  enhGroup?: number | null; cron?: Record<string, number> | null; sorting?: number }
-export interface SocketDef { id: number; name: string; rarity: number; type: number; img: string | null; stats: Record<string, number>; lightstone: boolean }
-export interface Db { items: Map<number, ItemDef>; sockets: Map<number, SocketDef> }
+  enhGroup?: number | null; cron?: Record<string, number> | null; sorting?: number;
+  /** Garmoth valuation: recipes (Sovereign, Kharazad…), upgrade chain parent + its materials, caphras family */
+  craft?: CraftRecipe[] | null; parentId?: number | null; transform?: number[] | null; caphrasCategory?: string | null }
+export interface SocketDef { id: number; name: string; rarity: number; type: number; img: string | null; stats: Record<string, number>; lightstone: boolean;
+  group?: string | null; price?: number | null; hidden?: boolean; sorting?: number }
+export interface Db { items: Map<number, ItemDef>; sockets: Map<number, SocketDef>; prices?: Record<string, number> }
 export type Stats = Record<string, number>;
 
 const add = (into: Stats, s: Record<string, number> | undefined, mul = 1) => {
