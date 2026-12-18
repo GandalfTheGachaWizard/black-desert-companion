@@ -3,7 +3,7 @@ import { navigate } from "@/app/router";
 import { Pill } from "@/components/ui";
 import { Logo } from "./Logo";
 
-export const APP_VERSION = "1.0.0";
+export const APP_VERSION = __APP_VERSION__;
 
 export function TopBar() {
   const { region, familyName, guildName, set } = useSettings();

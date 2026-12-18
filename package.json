@@ -1,13 +1,17 @@
 {
   "name": "black-desert-companion",
   "private": true,
-  "version": "1.0.0",
+  "version": "0.1.0",
   "type": "module",
+  "packageManager": "pnpm@12.15.0",
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
     "typecheck": "tsc -b --noEmit",
-    "test": "vitest run",
+    "test": "vitest run src scripts",
+    "e2e": "playwright test",
+    "e2e:report": "playwright show-report",
+    "version:next": "node scripts/release.mjs next",
     "preview": "vite preview",
     "tauri": "tauri",
     "extract": "node scripts/extract-all.mjs",
@@ -24,6 +28,7 @@
     "zustand": "^5.1.0"
   },
   "devDependencies": {
+    "@playwright/test": "1.66.0",
     "@tailwindcss/vite": "^4.3.5",
     "@tauri-apps/cli": "^2.13.1",
     "@types/node": "^26.6.12",
