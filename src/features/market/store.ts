@@ -1,6 +1,7 @@
 import { create } from "zustand";
 import { persisted } from "@/store/persist";
 import { DEFAULT_WATCH } from "@/data/watchlist-defaults.mjs";
+import type { HistRange } from "@/services/marketHistory";
 import { CATEGORIES, watchKey, type CategoryFilter, type Sort, type WatchCategory, type WatchItem } from "./logic";
 
 /** Persisted Marketplace Tracker state (key bdc:market): watchlist, alerts, filters and selection. */
@@ -14,6 +15,11 @@ export interface MarketState {
   calcQty: number;
   alertHeld: Record<string, boolean>; // "<key>:below|above" → condition held at the last check
   lastRefresh: number; // epoch ms of the last quote refresh (background scheduler)
+  histRange: HistRange; // inspector history charts: 24h / 7d / 30d / 3 months
+  layout: "classic" | "game"; // Marketplace page style: watchlist tracker or in-game Central Market
+  gameMain: number | "watch"; // in-game view: Central Market main category id, or your watchlist
+  gameSub: number | null; // null = every sub-category of gameMain
+  gameSort: { key: "name" | "price" | "stock" | "trades"; desc: boolean } | null; // null = market order
   set: (p: Partial<Omit<MarketState, "set" | "add" | "update" | "remove">>) => void;
   add: (id: number, cat: WatchCategory, enh?: number) => void;
   update: (key: string, p: Partial<WatchItem>) => void;
@@ -34,6 +40,11 @@ export const useMarket = create<MarketState>()(
     calcQty: 1,
     alertHeld: {},
     lastRefresh: 0,
+    histRange: "7d",
+    layout: "classic",
+    gameMain: "watch",
+    gameSub: null,
+    gameSort: null,
     set: (p) => set(p),
     add: (id, cat, enh = 0) => {
       const key = watchKey({ id, enh });

@@ -1,14 +1,14 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
-import { CartesianGrid, Line, LineChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { Bell, Star, Trash2, Calculator, Layers } from "lucide-react";
 import {
-  average, change, getOrders, itemIcon, itemIconFallback, lastDays, maxEnhance, quoteFor, GRADE_COLORS,
+  change, getOrders, itemIcon, itemIconFallback, maxEnhance, quoteFor, GRADE_COLORS,
 } from "@/services/marketService";
 import { Card, Chip, Empty, ErrorBox, Loading, NumberField, RemoteImg, Select, Stepper, Toggle, cx } from "@/components/ui";
 import { useSettings } from "@/store/settings";
-import { ago, dateFmt, int, pct, silver } from "@/lib/format";
+import { ago, int, pct, silver } from "@/lib/format";
 import { useAsync } from "@/lib/hooks";
 import { useMarket } from "./store";
+import { MarketHistory } from "./History";
 import { checkAlerts, ensureItem, histKey, loadHistory, useMarketData } from "./data";
 import { CATEGORIES, enhLabel, taxBreakdown, watchKey, type WatchCategory } from "./logic";
 
@@ -43,10 +43,7 @@ export function Inspector({ id, enh, watched }: { id: number; enh: number; watch
   const [calcPrice, setCalcPrice] = useState(0);
   useEffect(() => setCalcPrice(q?.basePrice ?? 0), [id, sid, q?.basePrice]);
 
-  const h30 = useMemo(() => lastDays(hist ?? [], 30), [hist]);
-  const avg30 = average(hist ?? [], 30);
   const price = q?.basePrice || null;
-  const lows = h30.filter((p) => p.price).map((p) => p.price);
   const depth = useMemo(() => {
     const o = orders.data ?? [];
     return { sellers: o.reduce((a, b) => a + b.sellers, 0), buyers: o.reduce((a, b) => a + b.buyers, 0), levels: o.filter((x) => x.sellers || x.buyers).slice(0, 6) };
@@ -149,32 +146,12 @@ export function Inspector({ id, enh, watched }: { id: number; enh: number; watch
         )}
       </div>
 
-      {/* chart */}
-      <div>
-        <div className="section-label mb-1.5">30-day price</div>
-        {!hist ? <Loading label="Loading history…" /> : h30.length < 2 ? <div className="text-[12px] text-ink-3">No trade history.</div> : (
-          <div className="h-40">
-            <ResponsiveContainer width="100%" height="100%">
-              <LineChart data={h30} margin={{ top: 6, right: 6, bottom: 0, left: 0 }}>
-                <CartesianGrid stroke="#2A2F3B" strokeDasharray="3 3" vertical={false} />
-                <XAxis dataKey="t" tickFormatter={(t) => new Date(t).toLocaleDateString("en-GB", { day: "2-digit", month: "short" })} tick={{ fill: "#646C7B", fontSize: 10 }} stroke="#2A2F3B" minTickGap={28} />
-                <YAxis tickFormatter={(v) => silver(v, 1)} tick={{ fill: "#646C7B", fontSize: 10 }} stroke="#2A2F3B" width={48} domain={["auto", "auto"]} />
-                <Tooltip contentStyle={{ background: "#1D212B", border: "1px solid #2A2F3B", borderRadius: 6, fontSize: 12 }} labelStyle={{ color: "#9AA2B1" }}
-                  labelFormatter={(t) => dateFmt(new Date(Number(t)))} formatter={(v) => [int(Number(v)), "Price"]} />
-                {avg30 && <ReferenceLine y={avg30} stroke="#9AA2B1" strokeDasharray="4 4" label={{ value: "30d avg", fill: "#9AA2B1", fontSize: 10, position: "insideTopRight" }} />}
-                <Line type="monotone" dataKey="price" stroke="#C8A256" strokeWidth={2} dot={false} isAnimationActive={false} />
-              </LineChart>
-            </ResponsiveContainer>
-          </div>
-        )}
-        <div className="mt-2 grid grid-cols-3 gap-x-3 gap-y-2 text-[11.5px]">
-          <MiniStat label="30d low" value={silver(lows.length ? Math.min(...lows) : null)} />
-          <MiniStat label="30d high" value={silver(lows.length ? Math.max(...lows) : null)} />
-          <MiniStat label="30d avg" value={silver(avg30)} />
-          <MiniStat label="In stock" value={int(q.currentStock)} />
-          <MiniStat label="Total trades" value={silver(q.totalTrades)} />
-          <MiniStat label="Price cap" value={`${silver(q.priceMin)}–${silver(q.priceMax)}`} />
-        </div>
+      {/* history: price, stock, sold (24h / 7d / 30d / 3 months) */}
+      <MarketHistory id={id} sid={sid} q={q} arshaHist={hist} />
+      <div className="grid grid-cols-3 gap-x-3 gap-y-2 text-[11.5px]">
+        <MiniStat label="In stock" value={int(q.currentStock)} />
+        <MiniStat label="Total trades" value={silver(q.totalTrades)} />
+        <MiniStat label="Price cap" value={`${silver(q.priceMin)}–${silver(q.priceMax)}`} />
       </div>
 
       {/* alerts */}

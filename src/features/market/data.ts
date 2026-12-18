@@ -3,6 +3,7 @@ import {
   getHistory, getHotList, getQuotes, itemDb, quoteFor, type Band, type HistoryPoint, type HotItem,
 } from "@/services/marketService";
 import { notify } from "@/services/notificationService";
+import { recordSample, sampleKey } from "@/services/marketHistory";
 import { useSettings } from "@/store/settings";
 import { silver } from "@/lib/format";
 import { useMarket } from "./store";
@@ -47,6 +48,7 @@ export function refreshQuotes(force = false, extra: number[] = []): Promise<void
       const quotes = { ...useMarketData.getState().quotes };
       for (const [id, bands] of res.quotes) quotes[id] = bands;
       useMarketData.setState({ quotes, fetchedAt: res.fetchedAt, stale: res.stale, fromSeed: res.fromSeed.length, loading: false });
+      if (!res.stale) recordSamples(reg, res.quotes, res.fetchedAt);
       useMarket.getState().set({ lastRefresh: Date.now() });
       checkAlerts();
       void loadGrades();
@@ -59,6 +61,14 @@ export function refreshQuotes(force = false, extra: number[] = []): Promise<void
   });
   quoteRun = run;
   return run;
+}
+
+/** Keep our own price / stock / trades samples of watched items (finer 24 h history than Garmoth's 8 h tracker). */
+function recordSamples(reg: string, quotes: Map<number, Band[]>, at: number) {
+  for (const w of useMarket.getState().watch) {
+    const q = quoteFor(quotes.get(w.id), w.enh);
+    if (q) recordSample(sampleKey(reg, w.id, q.sid), { t: at, price: q.basePrice, trades: q.totalTrades, stock: q.currentStock });
+  }
 }
 
 /** Ensure quotes exist for the current region (cheap when already loaded). */
