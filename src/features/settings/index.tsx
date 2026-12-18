@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from "react";
-import { Bell, Bot, Bug, Copy, Database, Download, HardDrive, Info, RefreshCw, Scale, Trash2, Upload, User, Volume2 } from "lucide-react";
+import { Bell, BookOpen, Bug, Coffee, Copy, Database, Download, HardDrive, Info, RefreshCw, Scale, Trash2, Upload, User, Volume2 } from "lucide-react";
 import { Card, Chip, Modal, NumberField, PageHeader, Select, Stepper, Toggle } from "@/components/ui";
 import { REGIONS, useSettings, type Region } from "@/store/settings";
 import { useAlerts } from "@/store/alerts";
@@ -8,13 +8,13 @@ import { chime, notify } from "@/services/notificationService";
 import { downloadJson, exportAll, importAll, pickJsonFile, resetAll, storageBytes } from "@/services/storageService";
 import { keptShare } from "@/services/marketService";
 import { openUrl } from "@/services/platform";
-import { bugReportUrl, clearLogs, getLogs, logText, onLogs, REPO, systemInfo } from "@/services/diagnostics";
+import { bugReportUrl, CHANGELOG_URL, clearLogs, getLogs, KOFI, logText, onLogs, REPO, systemInfo } from "@/services/diagnostics";
 import { copyText } from "@/services/notificationService";
 import { APP_VERSION } from "@/components/layout/TopBar";
+import { checkForUpdate, isNewer, useUpdate } from "@/services/updates";
 import { useCharacter } from "@/features/character/store";
 import { syncAll } from "@/features/character/derived";
-import { PREMADE, refreshModels, useJob, useMech } from "@/features/mechanics/data";
-import { pickModel } from "@/features/mechanics/condense";
+import { PREMADE, useMech } from "@/features/mechanics/data";
 import { ago, int, pct } from "@/lib/format";
 import guideBriefs from "@/data/guide-briefs.json";
 import grindSnap from "@/data/grind-spots.json";
@@ -38,7 +38,8 @@ export default function SettingsPage() {
           <CharacterSync />
         </div>
         <div className="space-y-4">
-          <Ai />
+          <Support />
+          <Guides />
           <Data />
           <Cache />
           <Diagnostics />
@@ -133,35 +134,19 @@ function CharacterSync() {
   );
 }
 
-// ------------------------------------------------------------------ AI
-function Ai() {
-  const s = useSettings();
-  const models = useJob((x) => x.models);
+// ------------------------------------------------------------------ guides
+function Guides() {
   const mine = useMech((x) => x.briefs);
   const setMech = useMech((x) => x.set);
-  useEffect(() => void refreshModels(), []);
-  const chat = (models ?? []).filter((m) => !/embed/i.test(m.name));
-  const auto = models ? pickModel(models, "") : null;
-  const pm = guideBriefs as unknown as { takenAt: string; model: string };
-  const ownAi = Object.keys(mine).filter((k) => !k.endsWith("|rules")).length;
+  const pm = guideBriefs as unknown as { takenAt: string };
+  const n = Object.keys(mine).length;
   return (
-    <Card title={<T icon={<Bot size={14} />}>Guides & local AI</T>} bodyClass="py-1">
-      <Row label="Pre-made cheat sheets" hint={`Shipped with the app, condensed from Garmoth guides with ${pm.model || "a local model"}${pm.takenAt ? ` (${pm.takenAt.slice(0, 10)})` : ""}`}>
+    <Card title={<T icon={<BookOpen size={14} />}>Guides</T>} bodyClass="py-1">
+      <Row label="Pre-made cheat sheets" hint={`Shipped with the app and refreshed with each update${pm.takenAt ? ` (last ${pm.takenAt.slice(0, 10)})` : ""}`}>
         <Chip tone="gold">{Object.keys(PREMADE).length} guides</Chip>
       </Row>
-      <Row label="Use my local AI" hint="Condense guides that have no pre-made sheet, or changed since (Ollama on this PC)"><Toggle checked={s.aiBriefs} onChange={(v) => s.set({ aiBriefs: v })} /></Row>
-      <Row label="Ollama" hint={models === null ? "checking…" : chat.length ? `running · ${chat.length} model${chat.length === 1 ? "" : "s"}` : "not running (http://127.0.0.1:11434)"}>
-        <button type="button" className="btn h-7 px-2" onClick={() => void refreshModels()}><RefreshCw size={13} />Check</button>
-        {!chat.length && models !== null && <button type="button" className="btn h-7 px-2" onClick={() => openUrl("https://ollama.com/download")}>Get Ollama</button>}
-      </Row>
-      <Row label="Model" hint="Auto picks the smallest installed chat model">
-        <select className="field h-8 w-60" value={s.aiModel} onChange={(e) => s.set({ aiModel: e.target.value })} disabled={!chat.length}>
-          <option value="">Auto{auto ? ` (${auto})` : ""}</option>
-          {chat.map((m) => <option key={m.name} value={m.name}>{m.name} · {(m.size / 1e9).toFixed(1)} GB</option>)}
-        </select>
-      </Row>
-      <Row label="My cheat sheets" hint={`${ownAi} made by your AI, ${Object.keys(mine).length - ownAi} rule-based, kept on this PC`}>
-        <button type="button" className="btn h-7 px-2" disabled={!Object.keys(mine).length} onClick={() => setMech({ briefs: {} })}><Trash2 size={13} />Clear</button>
+      <Row label="Cached extracts" hint={`${n} rule-based sheet${n === 1 ? "" : "s"} for guides without a pre-made one, kept on this PC`}>
+        <button type="button" className="btn h-7 px-2" disabled={!n} onClick={() => setMech({ briefs: {} })}><Trash2 size={13} />Clear</button>
       </Row>
     </Card>
   );
@@ -258,6 +243,35 @@ function Diagnostics() {
   );
 }
 
+function UpdateRow() {
+  const { latest, checkedAt, error } = useUpdate();
+  const [busy, setBusy] = useState(false);
+  const newer = isNewer(latest);
+  return (
+    <div className="flex flex-wrap items-center gap-2">
+      {newer ? <Chip tone="gold">v{latest!.version} available</Chip> : latest ? <Chip tone="good">Up to date</Chip> : null}
+      <span className="text-[11.5px] text-ink-3">{error ? "Update check failed (offline?)" : checkedAt ? `checked ${ago(checkedAt)}` : "checks GitHub at launch and every 6 h"}</span>
+      <button type="button" className="btn h-7 px-2" disabled={busy} onClick={async () => { setBusy(true); await checkForUpdate(true); setBusy(false); }}><RefreshCw size={13} />Check for updates</button>
+      {newer && <button type="button" className="btn-gold h-7 px-2" onClick={() => openUrl(latest!.url)}><Download size={13} />Download</button>}
+      {newer && latest!.notes && (
+        <details className="w-full text-[12px]">
+          <summary className="cursor-pointer text-ink-2">What's new in v{latest!.version}</summary>
+          <pre className="mt-1 max-h-48 overflow-auto whitespace-pre-wrap rounded-md border border-line bg-frame p-2 font-sans text-[11.5px] text-ink-2">{latest!.notes}</pre>
+        </details>
+      )}
+    </div>
+  );
+}
+
+function Support() {
+  return (
+    <Card title={<T icon={<Coffee size={14} />}>Support development</T>} bodyClass="flex flex-wrap items-center gap-3 p-3 text-[12.5px]">
+      <span className="min-w-0 flex-1 text-ink-2">Black Desert Companion is free and stays free. If it saves you time or silver, you can buy the developer a coffee.</span>
+      <button type="button" className="btn-gold h-8 px-3" onClick={() => openUrl(KOFI)}><Coffee size={14} />Support on Ko-fi</button>
+    </Card>
+  );
+}
+
 function About() {
   const g = grindSnap as unknown as { takenAt: string };
   const b = bossSnap as unknown as { takenAt: string };
@@ -265,6 +279,7 @@ function About() {
   return (
     <Card title={<T icon={<Info size={14} />}>About</T>} bodyClass="space-y-2 text-[12.5px]">
       <div><b className="title-display text-gold-hi">Black Desert Companion</b> <span className="text-ink-3">v{APP_VERSION}</span></div>
+      <UpdateRow />
       <div className="text-ink-2">Live data from Garmoth, arsha.io (Central Market) and BDO Class Hub, with offline copies bundled:</div>
       <ul className="space-y-0.5 text-ink-2">
         <li>Grind spots · {g.takenAt ? `${g.takenAt.slice(0, 10)} (${ago(Date.parse(g.takenAt))})` : "–"}</li>
@@ -275,6 +290,9 @@ function About() {
         {[["Garmoth", "https://garmoth.com"], ["arsha.io", "https://api.arsha.io"], ["BDO Class Hub", "https://bdoclasshub.com"]].map(([n, u]) => (
           <button key={u} type="button" className="btn h-7 px-2" onClick={() => openUrl(u)}>{n}</button>
         ))}
+      </div>
+      <div className="flex flex-wrap gap-2">
+        <button type="button" className="btn h-7 px-2" onClick={() => openUrl(CHANGELOG_URL)}>Changelog</button>
       </div>
       <div className="text-[11px] text-ink-3">Not affiliated with Pearl Abyss or Garmoth. No logins, no game memory reads, no market automation.</div>
     </Card>

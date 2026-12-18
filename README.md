@@ -8,6 +8,7 @@
   <a href="https://github.com/GandalfTheGachaWizard/black-desert-companion/actions/workflows/ci.yml"><img alt="Tests" src="https://img.shields.io/github/actions/workflow/status/GandalfTheGachaWizard/black-desert-companion/ci.yml?branch=main&style=flat-square&label=tests&labelColor=161920"></a>
   <img alt="Platforms" src="https://img.shields.io/badge/platform-Windows%20%7C%20Linux-C8A256?style=flat-square&labelColor=161920">
   <img alt="Built with Tauri" src="https://img.shields.io/badge/built%20with-Tauri%202-C8A256?style=flat-square&labelColor=161920">
+  <a href="https://ko-fi.com/brando_da"><img alt="Support on Ko-fi" src="https://img.shields.io/badge/support-Ko--fi-C8A256?style=flat-square&logo=kofi&logoColor=white&labelColor=161920"></a>
 </p>
 
 <p align="center">
@@ -21,6 +22,10 @@
   <a href="https://gandalfthegachawizard.github.io/black-desert-companion/">Website</a>
   &nbsp;·&nbsp;
   <a href="#build-from-source">Build from source</a>
+  &nbsp;·&nbsp;
+  <a href="CHANGELOG.md">Changelog</a>
+  &nbsp;·&nbsp;
+  <a href="https://ko-fi.com/brando_da">☕ Support on Ko-fi</a>
 </p>
 
 <p align="center">
@@ -71,7 +76,7 @@ Everything shown comes from a real source, either live or a dated snapshot bundl
 | Data | Source | Updates |
 |---|---|---|
 | Grind spots, drop rates, buffs | [Garmoth](https://garmoth.com) grind tracker | live (12 h), snapshot bundled |
-| Guide cheat sheets | [Garmoth](https://garmoth.com/guides) + [Black Desert Foundry](https://www.blackdesertfoundry.com) | bundled; your own local AI can re-condense |
+| Guide cheat sheets | [Garmoth](https://garmoth.com/guides) + [Black Desert Foundry](https://www.blackdesertfoundry.com) | bundled, refreshed with each release |
 | Life-skill recipes, gathering, Royal Workshop | [BDO Workshop](https://bdoworkshop.com) | bundled snapshot |
 | Market prices | [arsha.io](https://arsha.io) (Pearl Abyss market API mirror) | live |
 | Boss schedule, gear, enhancing | [Garmoth](https://garmoth.com) | live + snapshot |
@@ -94,11 +99,15 @@ Refresh the bundled snapshots:
 
 ```sh
 node scripts/extract-grind.mjs          # Garmoth grind spots, collectives, buffs
-node scripts/precondense-guides.mjs     # Garmoth + BD Foundry guides → cheat sheets (needs a local Ollama model)
+pnpm condense                           # dev only: Garmoth + BD Foundry guides → cheat sheets (local Ollama model), shipped with the next release
 node scripts/extract-lifeskill.mjs      # BDO Workshop recipes / gathering / royal workshop (~1.5 h, cached)
 ```
 
 Architecture and conventions: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md). Branches, versioning, CI and releases: [`CONTRIBUTING.md`](CONTRIBUTING.md).
+
+## Support
+
+The app is free and always will be. If it saves you time, you can support development on Ko-fi: **[ko-fi.com/brando_da](https://ko-fi.com/brando_da)**.
 
 ## Credits
 

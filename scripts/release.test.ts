@@ -20,3 +20,18 @@ describe("release versioning", () => {
     expect(increment("0.5.3", "none")).toBe("0.5.3");
   });
 });
+
+describe("changelog", () => {
+  it("prepends a release under the header and replaces a re-run of the same version", async () => {
+    const { addChangelog } = await import("./release.mjs");
+    let t = addChangelog("", "0.3.0", "### Features\n- a", "2027-01-01");
+    expect(t.startsWith("# Changelog")).toBe(true);
+    expect(t).toContain("## v0.3.0 (2027-01-01)\n\n### Features\n- a");
+    t = addChangelog(t, "0.4.0", "### Fixes\n- b", "2027-01-02");
+    expect(t.indexOf("## v0.4.0")).toBeLessThan(t.indexOf("## v0.3.0"));
+    t = addChangelog(t, "0.4.0", "### Fixes\n- c", "2027-01-03");
+    expect(t.match(/## v0\.4\.0/g)?.length).toBe(1);
+    expect(t).toContain("- c");
+    expect(t).toContain("## v0.3.0");
+  });
+});

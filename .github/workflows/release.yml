@@ -5,7 +5,8 @@ name: Release
 #       fix:  -> 0.4.1 -> 0.4.2     feat: -> 0.4.2 -> 0.5.0     major: / feat!: -> 0.5.0 -> 1.0.0
 #     docs/chore/test/ci/refactor commits alone don't release.
 #  2. Commits the version bump to main, tags it, and fast-forwards prod to it: prod = the latest tested release.
-#  3. Builds the Windows exe and the Linux AppImage and publishes a GitHub release with notes.
+#  3. Builds the Windows exe and the Linux AppImage and publishes a GitHub release with notes;
+#     the same notes are prepended to CHANGELOG.md in the release commit.
 # Manual run: Actions -> Release -> Run workflow, to force a patch/minor/major release.
 on:
   workflow_run:
@@ -65,6 +66,8 @@ jobs:
             echo "main moved on since this CI run; the newer run will release." ; exit 0
           fi
           node scripts/release.mjs set "$V"
+          node scripts/release.mjs changelog "$V" notes.md
+          git add CHANGELOG.md
           git commit -am "chore(release): v$V [skip ci]"
           git tag -a "v$V" -F notes.md
           git push origin HEAD:main "v$V"
@@ -149,6 +152,8 @@ jobs:
             echo "**Linux**: \`chmod +x Black-Desert-Companion.AppImage\` and run it."
             echo
             echo "Found a bug? In the app: **Settings → Diagnostics → Report a bug** (fills in version, OS and logs)."
+            echo
+            echo "Full history: [CHANGELOG.md](https://github.com/$GITHUB_REPOSITORY/blob/main/CHANGELOG.md) · Like the app? [Support it on Ko-fi](https://ko-fi.com/brando_da) ☕"
           } > body.md
           gh release create "v$V" dist/Black-Desert-Companion.exe dist/Black-Desert-Companion.AppImage \
             --repo "$GITHUB_REPOSITORY" --title "Black Desert Companion $V" --notes-file body.md --latest

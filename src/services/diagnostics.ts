@@ -10,6 +10,8 @@ const APP_VERSION = __APP_VERSION__;
  * clearLogs(), reportUrl(), log(msg), simulateCrash().
  */
 export const REPO = "https://github.com/GandalfTheGachaWizard/black-desert-companion";
+export const KOFI = "https://ko-fi.com/brando_da";
+export const CHANGELOG_URL = `${REPO}/blob/main/CHANGELOG.md`;
 const KEY = "bdc-diagnostics-log";
 const MAX = 300;
 
