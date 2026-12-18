@@ -1,13 +1,12 @@
-import { useEffect, useMemo, useState, type ReactNode, type MouseEvent } from "react";
-import { AlertTriangle, BookOpen, Coins, ExternalLink, Map as MapIcon, RefreshCw, Shield, Skull, Sparkles, Swords } from "lucide-react";
-import { Card, Chip, Empty, ErrorBox, Loading, PageHeader, Pill, SearchInput, SourceNote, Toggle, cx } from "@/components/ui";
+import { useEffect, useMemo, type ReactNode, type MouseEvent } from "react";
+import { AlertTriangle, BookOpen, Coins, ExternalLink, Map as MapIcon, Shield, Skull, Sparkles, Swords } from "lucide-react";
+import { Card, Chip, Empty, ErrorBox, Loading, PageHeader, Pill, SearchInput, SourceNote, cx } from "@/components/ui";
 import { imgSrc } from "@/services/http";
 import { openUrl } from "@/services/platform";
 import { setParams, useRoute } from "@/app/router";
 import { useAsync } from "@/lib/hooks";
-import { useSettings } from "@/store/settings";
-import { pickModel, type Brief } from "./condense";
-import { buildEntries, cachedBrief, condenseAI, INDEX, loadDoc, loadGuides, refreshModels, TOPIC_BY_SOURCE, useJob, useMech, type Entry, type FullGuide } from "./data";
+import type { Brief } from "./condense";
+import { buildEntries, cachedBrief, INDEX, loadDoc, loadGuides, TOPIC_BY_SOURCE, useMech, type Entry, type FullGuide } from "./data";
 import type { SourceRef } from "./topics";
 
 const DIFF_TONE: Record<string, "good" | "warn" | "bad" | undefined> = { Easy: "good", Medium: "warn", Hard: "bad", "Very hard": "bad" };
@@ -21,7 +20,6 @@ export default function MechanicsPage() {
   const st = useMech();
   const route = useRoute();
   const guides = useAsync((force) => loadGuides(force), []);
-  useEffect(() => void refreshModels(), []);
   useEffect(() => {
     const g = route.params.guide;
     if (g) st.set({ slug: g.includes(":") || INDEX.some((x) => x.id === g) ? g : entryIdFor("garmoth", g) });
@@ -43,7 +41,6 @@ export default function MechanicsPage() {
   return (
     <div className="flex h-full min-h-[640px] flex-col">
       <PageHeader title="Guides" subtitle="Garmoth and Black Desert Foundry guides as one-screen cheat sheets; guides about the same boss or zone are merged into one." >
-        <EngineLine />
       </PageHeader>
       <div className="grid min-h-0 flex-1 grid-cols-[310px_minmax(0,1fr)] gap-4 max-[1300px]:grid-cols-[260px_minmax(0,1fr)]">
         <Card className="min-h-0" bodyClass="flex min-h-0 flex-col gap-2 p-2">
@@ -80,41 +77,13 @@ export default function MechanicsPage() {
   );
 }
 
-function EngineLine() {
-  const models = useJob((s) => s.models);
-  const job = useJob((s) => s.job);
-  const { aiBriefs, aiModel, set } = useSettings();
-  const model = models ? pickModel(models, aiModel) : null;
-  return (
-    <div className="flex items-center gap-3 text-[12px] text-ink-2">
-      {job ? <span className="text-gold">Condensing with {job.model}… part {job.part}/{job.parts}</span>
-        : models === null ? "Checking Ollama…" : model ? <span>Local AI: <b className="text-ink">{model}</b></span> : <span className="text-ink-3">Local AI off (pre-made sheets still work)</span>}
-      <Toggle checked={aiBriefs} onChange={(v) => set({ aiBriefs: v })} label="My AI" />
-    </div>
-  );
-}
-
 function GuidePane({ e }: { e: Entry }) {
   const st = useMech();
-  const job = useJob((s) => s.job);
-  const err = useJob((s) => s.error[e.id]);
-  const models = useJob((s) => s.models);
-  const aiBriefs = useSettings((s) => s.aiBriefs);
-  useMech((s) => s.briefs); // re-render when a brief lands
-  // documents are only needed for the full view, for guides without a pre-made sheet, or to re-condense
-  const [wantDocs, setWantDocs] = useState(!e.topic || e.outdated);
-  const needDocs = wantDocs || st.mode === "full";
+  useMech((s) => s.briefs); // re-render when a cached extract lands
+  // documents are only needed for the full view and for guides without a pre-made sheet
+  const needDocs = !e.topic || st.mode === "full";
   const docs = useAsync((force) => (needDocs ? Promise.all(e.sources.map((s) => loadDoc(s.site, s.slug, force))) : Promise.resolve(null)), [e.id, needDocs]);
-  useEffect(() => {
-    if (docs.data && aiBriefs && models?.length && (!e.topic || e.outdated)) void condenseAI(e, docs.data);
-  }, [docs.data, aiBriefs, models, e]);
   const cb = cachedBrief(e, docs.data ?? null);
-  const busy = job?.slug === e.id;
-  const recondense = async () => {
-    setWantDocs(true);
-    const d = docs.data ?? (await Promise.all(e.sources.map((s) => loadDoc(s.site, s.slug))));
-    void condenseAI(e, d, true);
-  };
   const noSheet = !e.topic && !docs.data;
   return (
     <div className="space-y-4">
@@ -122,14 +91,9 @@ function GuidePane({ e }: { e: Entry }) {
         <Pill on={st.mode === "brief"} onClick={() => st.set({ mode: "brief" })}><Sparkles size={13} />Cheat sheet</Pill>
         <Pill on={st.mode === "full"} onClick={() => st.set({ mode: "full" })}><BookOpen size={13} />Full guide{e.sources.length > 1 ? "s" : ""}</Pill>
         <span className="ml-2 text-[12px] text-ink-3">
-          {busy ? `Condensing with ${job!.model}… part ${job!.part}/${job!.parts}`
-            : cb.premade ? (cb.outdated ? "Pre-made sheet (a guide changed since; Re-condense to refresh)" : e.sources.length > 1 ? `Pre-made sheet merged from ${e.sources.length} guides` : "Pre-made cheat sheet")
-            : cb.engine === "rules" ? "Rule-based extract" + (aiBriefs && models?.length ? "" : " (turn on My AI with Ollama for a real cheat sheet)") : `By your local AI (${cb.engine})`}
+          {cb.premade ? (cb.outdated ? "Pre-made sheet (a source guide changed since; refreshed with the next app update)" : e.sources.length > 1 ? `Pre-made sheet merged from ${e.sources.length} guides` : "Pre-made cheat sheet")
+            : "Rule-based extract (no pre-made sheet yet; the full guide has everything)"}
         </span>
-        {err && <span className="text-[12px] text-bad" title={err}>AI failed: {err.slice(0, 80)}</span>}
-        <div className="ml-auto flex gap-2">
-          <button type="button" className="btn h-8" disabled={busy || !!job || !models?.length || !aiBriefs} title="Ask your local AI to rebuild this cheat sheet from every source" onClick={() => void recondense()}><RefreshCw size={14} />Re-condense</button>
-        </div>
       </div>
       <Sources e={e} />
       {st.mode === "full" ? (docs.loading && !docs.data ? <Card><Loading label="Loading guide…" /></Card> : docs.error ? <ErrorBox error={docs.error} onRetry={() => docs.reload(true)} /> : docs.data ? <FullView docs={docs.data} /> : null)

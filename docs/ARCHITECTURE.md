@@ -18,7 +18,7 @@ No other runtime dependencies without a strong reason.
 
 ## Network & data rules (IMPORTANT)
 - Never call `fetch` on remote hosts directly (CORS). Use `src/services/http.ts`: `getText/getJson/getJsonMeta(url, {ttl, force})`
-  (disk-cached; returns the cached copy with `stale: true` when offline), `postJson` (local Ollama only), and `imgSrc(url)` / `<RemoteImg src>` for remote images.
+  (disk-cached; returns the cached copy with `stale: true` when offline), and `imgSrc(url)` / `<RemoteImg src>` for remote images.
   Allowed hosts: garmoth.com (+ api./assets.), arsha.io, bdoclasshub.com, bdocodex.com, pearlcdn.com, blackdesertfoundry.com, bdoworkshop.com (extractor only) (WordPress REST /wp-json/wp/v2), 127.0.0.1:11434. Need another host? Say so in your report.
 - Garmoth helpers: `src/services/garmoth/core.ts` (`nuxtState`, `garmothPage(path)`, `trpc(proc, input)`, `balanced`, `jsLiteral`, `bossName/bossImage/classIcon/garmothItemImage`).
 - Market: `src/services/marketService.ts` (`getQuotes`, `quoteFor`, `getHistory`, `getOrders`, `getHotList`, `searchItems`, `itemDb`, `itemName`, `netAfterTax`, `change`, `average`, `itemIcon`, `GRADE_COLORS`).
@@ -30,7 +30,7 @@ No other runtime dependencies without a strong reason.
 - Data-source notes (endpoints, formulas, quirks) live in `src/data/SOURCES.md` and the extractor headers in `scripts/extract-*.mjs`.
 
 ## State
-- Global stores (lead-owned): `useSettings` (region, familyName, guildName, pushNotifications, soundAlerts, warn15m, bossWarnMinutes, marketRefreshMin, aiBriefs, aiModel, valuePack, merchantRing, familyFame), `useProfile` (energy, cp, buffs, lifeskills{grade,level,mastery}, routines, netWorthExtra), `useAlerts`.
+- Global stores (lead-owned): `useSettings` (region, familyName, guildName, pushNotifications, soundAlerts, warn15m, bossWarnMinutes, marketRefreshMin, valuePack, merchantRing, familyFame), `useProfile` (energy, cp, buffs, lifeskills{grade,level,mastery}, routines, netWorthExtra), `useAlerts`.
 - Feature state: `src/features/<f>/store.ts` using `create<T>()(persisted<T>("<f>")((set,get)=>({...})))` from `@/store/persist` — key becomes `bdc:<f>`, included in Export/Import automatically. Everything the user sets (filters, toggles, selections, inputs) persists.
 - Alerts: `notify(title, body, {kind, dedupeKey})` from `@/services/notificationService` (OS notification + chime + Black Spirit drawer). `copyText(text)` for clipboard.
 - Background work that must run on every page: export a module `src/features/<f>/background.ts` calling `registerBackground(name, everyMs, fn)` (from `@/app/background`); bosses and market already have a slot.

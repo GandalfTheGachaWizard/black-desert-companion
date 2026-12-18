@@ -15,6 +15,7 @@
     "preview": "vite preview",
     "tauri": "tauri",
     "extract": "node scripts/extract-all.mjs",
+    "condense": "node scripts/precondense-guides.mjs",
     "shots": "node scripts/shots.mjs"
   },
   "dependencies": {

@@ -6,7 +6,7 @@ use std::time::{SystemTime, UNIX_EPOCH};
 use tauri::{Manager, UriSchemeContext, UriSchemeResponder};
 
 const UA: &str = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
-const ALLOWED_HOSTS: &[&str] = &["garmoth.com", "arsha.io", "bdoclasshub.com", "bdocodex.com", "pearlcdn.com", "blackdesertfoundry.com"];
+const ALLOWED_HOSTS: &[&str] = &["garmoth.com", "api.github.com", "arsha.io", "bdoclasshub.com", "bdocodex.com", "pearlcdn.com", "blackdesertfoundry.com"];
 
 #[derive(Serialize)]
 struct HttpResult {
@@ -32,9 +32,6 @@ fn key(url: &str) -> String {
 }
 
 fn allowed(url: &str) -> bool {
-    if url.starts_with("http://127.0.0.1:11434/") || url.starts_with("http://localhost:11434/") {
-        return true;
-    }
     let Some(rest) = url.strip_prefix("https://") else { return false };
     let host = rest.split('/').next().unwrap_or("");
     ALLOWED_HOSTS.iter().any(|h| host == *h || host.ends_with(&format!(".{h}")))
@@ -47,9 +44,44 @@ fn cache_dir(app: &tauri::AppHandle, sub: &str) -> PathBuf {
     d
 }
 
+/// Request shapes tried in turn when Cloudflare answers 403/429/503. Its bot check scores bursts of bare requests;
+/// a browser-shaped request (Accept, language, fetch metadata, referer) or plain HTTP/1.1 usually passes.
+#[derive(Clone, Copy)]
+enum Profile {
+    Plain,
+    Browser,
+    BrowserH1,
+}
+
+fn is_garmoth(url: &str) -> bool {
+    let host = url.strip_prefix("https://").unwrap_or(url).split('/').next().unwrap_or("");
+    host == "garmoth.com" || host.ends_with(".garmoth.com")
+}
+
+/// Space out Garmoth requests (start ≥ 120 ms apart): the app fires ~8 at launch and Cloudflare answers bursts with 403.
+fn pace(url: &str) {
+    use std::sync::Mutex;
+    use std::time::{Duration, Instant};
+    static NEXT: Mutex<Option<Instant>> = Mutex::new(None);
+    if !is_garmoth(url) {
+        return;
+    }
+    let wait = {
+        let mut next = NEXT.lock().unwrap_or_else(|p| p.into_inner());
+        let now = Instant::now();
+        let at = next.map_or(now, |n| n.max(now));
+        *next = Some(at + Duration::from_millis(120));
+        at - now
+    };
+    if !wait.is_zero() {
+        std::thread::sleep(wait);
+    }
+}
+
 /// Blocking GET through libcurl (call from spawn_blocking). Garmoth's Cloudflare answers 403 to reqwest (rustls and
-/// native-tls alike) but serves libcurl, so every GET goes through here; reqwest stays for the local Ollama POST.
-fn curl_get(url: &str) -> Result<(u32, Vec<u8>), String> {
+/// native-tls alike) but serves libcurl, so every request goes through here.
+fn curl_get(url: &str, profile: Profile) -> Result<(u32, Vec<u8>), String> {
+    pace(url);
     let mut buf = Vec::new();
     let mut e = curl::easy::Easy::new();
     e.url(url).map_err(|x| x.to_string())?;
@@ -57,8 +89,31 @@ fn curl_get(url: &str) -> Result<(u32, Vec<u8>), String> {
     e.accept_encoding("").map_err(|x| x.to_string())?; // all encodings curl supports, decoded transparently
     e.follow_location(true).map_err(|x| x.to_string())?;
     e.timeout(std::time::Duration::from_secs(60)).map_err(|x| x.to_string())?;
+    e.connect_timeout(std::time::Duration::from_secs(15)).map_err(|x| x.to_string())?;
     let mut h = curl::easy::List::new();
-    h.append("Accept: */*").map_err(|x| x.to_string())?;
+    match profile {
+        Profile::Plain => h.append("Accept: */*").map_err(|x| x.to_string())?,
+        Profile::Browser | Profile::BrowserH1 => {
+            let page = !url.contains("/api/") && is_garmoth(url);
+            let accept = if page { "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8" } else { "application/json, text/plain, */*" };
+            for line in [
+                format!("Accept: {accept}"),
+                "Accept-Language: en-US,en;q=0.9".into(),
+                "Referer: https://garmoth.com/".into(),
+                format!("Sec-Fetch-Dest: {}", if page { "document" } else { "empty" }),
+                format!("Sec-Fetch-Mode: {}", if page { "navigate" } else { "cors" }),
+                format!("Sec-Fetch-Site: {}", if page { "same-origin" } else { "same-site" }),
+            ] {
+                h.append(&line).map_err(|x| x.to_string())?;
+            }
+            if !page && is_garmoth(url) {
+                h.append("Origin: https://garmoth.com").map_err(|x| x.to_string())?;
+            }
+            if matches!(profile, Profile::BrowserH1) {
+                e.http_version(curl::easy::HttpVersion::V11).map_err(|x| x.to_string())?;
+            }
+        }
+    }
     e.http_headers(h).map_err(|x| x.to_string())?;
     {
         let mut t = e.transfer();
@@ -73,8 +128,36 @@ fn curl_get(url: &str) -> Result<(u32, Vec<u8>), String> {
     Ok((code, buf))
 }
 
+/// A Cloudflare block (403/429/503 or its "Attention Required" / challenge page) rather than a real answer.
+fn blocked(code: u32, body: &[u8]) -> bool {
+    if matches!(code, 403 | 429 | 503) {
+        return true;
+    }
+    let head = String::from_utf8_lossy(&body[..body.len().min(2048)]);
+    (200..300).contains(&code) && (head.contains("Attention Required! | Cloudflare") || head.contains("cf-chl-") || head.contains("Just a moment..."))
+}
+
+/// GET with fallbacks: when Cloudflare blocks a request, retry with a browser-shaped request, then over HTTP/1.1.
 async fn fetch(url: String) -> Result<(u32, Vec<u8>), String> {
-    tauri::async_runtime::spawn_blocking(move || curl_get(&url)).await.map_err(|e| e.to_string())?
+    let mut last: Result<(u32, Vec<u8>), String> = Err("no attempt".into());
+    for (i, profile) in [Profile::Plain, Profile::Browser, Profile::BrowserH1].into_iter().enumerate() {
+        if i > 0 {
+            tokio::time::sleep(std::time::Duration::from_millis(300 * i as u64)).await;
+        }
+        let u = url.clone();
+        let r = tauri::async_runtime::spawn_blocking(move || curl_get(&u, profile)).await.map_err(|e| e.to_string())?;
+        match r {
+            Ok((code, body)) if blocked(code, &body) => {
+                let code = if (200..300).contains(&code) { 403 } else { code };
+                last = Ok((code, body));
+            }
+            other => return other,
+        }
+        if !is_garmoth(&url) {
+            break; // only Garmoth sits behind the bot check; other hosts answer what they mean
+        }
+    }
+    last
 }
 
 
@@ -94,6 +177,7 @@ async fn http_get(app: tauri::AppHandle, url: String, ttl: f64, force: bool) -> 
     }
     let res = match fetch(url.clone()).await {
         Ok((code, body)) if (200..300).contains(&code) => String::from_utf8(body).map_err(|e| e.to_string()),
+        Ok((403, _)) if is_garmoth(&url) => Err("HTTP 403: Garmoth's Cloudflare protection refused the request (usually temporary; retried 3 ways)".into()),
         Ok((code, _)) => Err(format!("HTTP {code}")),
         Err(e) => Err(e),
     };
@@ -165,30 +249,6 @@ fn open_url(url: String) -> Result<(), String> {
     #[cfg(all(not(target_os = "windows"), not(target_os = "macos")))]
     let mut cmd = { let mut c = std::process::Command::new("xdg-open"); c.arg(&url); c };
     cmd.spawn().map(|_| ()).map_err(|e| e.to_string())
-}
-
-/// POST JSON (local Ollama only), never cached.
-#[tauri::command]
-async fn http_post_json(url: String, body: String) -> Result<String, String> {
-    if !(url.starts_with("http://127.0.0.1:11434/") || url.starts_with("http://localhost:11434/")) {
-        return Err("only the local Ollama server may be POSTed to".into());
-    }
-    let r = reqwest::Client::builder()
-        .timeout(std::time::Duration::from_secs(900))
-        .build()
-        .map_err(|e| e.to_string())?
-        .post(&url)
-        .header("Content-Type", "application/json")
-        .body(body)
-        .send()
-        .await
-        .map_err(|e| e.to_string())?;
-    let status = r.status();
-    let text = r.text().await.map_err(|e| e.to_string())?;
-    if !status.is_success() {
-        return Err(format!("HTTP {}: {}", status.as_u16(), text));
-    }
-    Ok(text)
 }
 
 fn mime(bytes: &[u8]) -> &'static str {
@@ -268,7 +328,7 @@ pub fn run() {
         .plugin(tauri_plugin_notification::init())
         .plugin(tauri_plugin_clipboard_manager::init())
         .register_asynchronous_uri_scheme_protocol("bdoimg", image_scheme)
-        .invoke_handler(tauri::generate_handler![http_get, http_post_json, open_url, cache_info, clear_cache])
+        .invoke_handler(tauri::generate_handler![http_get, open_url, cache_info, clear_cache])
         .run(tauri::generate_context!())
         .expect("error while running Black Desert Companion");
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { chunks, clean, guideKind, guideText, heuristicBrief, isBossGuide, merge, pickModel, type Brief } from "./condense";
+import { chunks, clean, guideKind, guideText, heuristicBrief, isBossGuide, merge, type Brief } from "./condense";
 import { relatedGuides } from "@/features/grind/logic";
 
 const b = (p: Partial<Brief>): Brief => ({ summary: "", difficulty: "Unknown", requirements: [], access: [], encounters: [], tips: [], rewards: [], ...p });
@@ -57,18 +57,12 @@ describe("heuristic brief", () => {
   });
 });
 
-describe("guide filter & model pick", () => {
+describe("guide filter", () => {
   it("boss guides only", () => {
     expect(isBossGuide({ category: "Content", title: "Black Shrine", desc: "" })).toBe(true);
     expect(isBossGuide({ category: "Gear Upgrade", title: "Boss gear", desc: "" })).toBe(false);
     expect(isBossGuide({ category: "Content", title: "Boss outfit", desc: "" })).toBe(false);
     expect(isBossGuide({ category: "Content", title: "Fishing", desc: "" })).toBe(false);
-  });
-  it("prefers the chosen model, else the smallest chat model", () => {
-    const m = [{ name: "big", size: 30 }, { name: "small", size: 5 }, { name: "nomic-embed-text", size: 1 }];
-    expect(pickModel(m, "big")).toBe("big");
-    expect(pickModel(m, "")).toBe("small");
-    expect(pickModel([], "")).toBeNull();
   });
 });
 

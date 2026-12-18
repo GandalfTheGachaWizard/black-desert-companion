@@ -1,7 +1,8 @@
 /**
  * Condense Garmoth guides into short cheat sheets (port of bdocomp/condense.py).
- * Preferred: the user's local Ollama model with structured JSON output (facts only from the guide), long guides split
- * at "## " headings and merged. Fallback: a rule-based extractor (requirement numbers, headings as encounters, the most
+ * The shipped sheets are made by the developer before a release (scripts/precondense-guides.mjs: a local model with
+ * structured JSON output, facts only from the guide, long guides split at "## " headings and merged). In the app, guides
+ * without a shipped sheet get the rule-based extractor (requirement numbers, headings as encounters, the most
  * mechanic-heavy sentences under each). Pure functions only — no network here.
  */
 export const BRIEF_VERSION = 3;
@@ -204,11 +205,3 @@ GUIDE:
 {text}
 `;
 export const promptFor = (kind: GuideKind) => (kind === "grind" ? PROMPT_GRIND : kind === "boss" ? PROMPT : PROMPT_GENERAL);
-
-/** Pick the model: the user's choice when installed, otherwise the smallest (a cheat sheet doesn't need the biggest one). */
-export function pickModel(models: { name: string; size: number }[], preferred: string): string | null {
-  const chat = models.filter((m) => !/embed/i.test(m.name));
-  if (!chat.length) return null;
-  if (preferred && chat.some((m) => m.name === preferred)) return preferred;
-  return [...chat].sort((a, b) => a.size - b.size)[0].name;
-}

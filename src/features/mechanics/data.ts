@@ -1,13 +1,11 @@
 import { create } from "zustand";
 import { persisted } from "@/store/persist";
-import { getJson, getText, postJson } from "@/services/http";
+import { getJson } from "@/services/http";
 import { SITE, trpc } from "@/services/garmoth/core";
-import { useSettings } from "@/store/settings";
 import bundled from "@/data/guide-briefs.json";
-import { BRIEF_VERSION, chunks, clean, guideKind, guideText, heuristicBrief, merge, pickModel, promptFor, SCHEMA, type Brief, type GuideKind, type GuideMeta } from "./condense";
+import { BRIEF_VERSION, guideKind, guideText, heuristicBrief, type Brief, type GuideKind, type GuideMeta } from "./condense";
 import { foundryUrl, garmothUrl, type Site, type SourceRef } from "./topics";
 
-export const OLLAMA = "http://127.0.0.1:11434";
 const WP = "https://www.blackdesertfoundry.com/wp-json/wp/v2";
 
 /** One guide document from one site. */
@@ -95,74 +93,14 @@ export async function loadDoc(site: Site, slug: string, force = false): Promise<
   return { site, slug, title: g?.title ?? slug, author: g?.name ?? "", html: g?.text ?? "", modified: g?.modified_at ?? "", desc: g?.desc ?? "", url: garmothUrl(slug), category: g?.category?.name ?? "" };
 }
 
-// ------------------------------------------------------------------ Ollama
-export async function ollamaModels(): Promise<{ name: string; size: number }[]> {
-  try {
-    const r = await getText(`${OLLAMA}/api/tags`, { ttl: 0, force: true });
-    if (r.stale) return []; // cached copy = Ollama is down
-    return (JSON.parse(r.body)?.models ?? []).map((m: any) => ({ name: String(m.name), size: Number(m.size ?? 0) }));
-  } catch {
-    return [];
-  }
-}
-async function ollamaBrief(title: string, text: string, model: string, kind: GuideKind): Promise<Brief> {
-  const out = await postJson<any>(`${OLLAMA}/api/chat`, {
-    model, stream: false, think: false, format: SCHEMA,
-    messages: [{ role: "user", content: promptFor(kind).replace("{title}", title).replace("{text}", text) }],
-    options: { temperature: 0.15, num_ctx: 16384 },
-  });
-  return clean(JSON.parse(out?.message?.content ?? "{}"));
-}
-
-// ------------------------------------------------------------------ condensing job (one at a time, never blocks the UI)
-export interface Job { slug: string; model: string; part: number; parts: number; startedAt: number }
-interface JobState { job: Job | null; error: Record<string, string>; models: { name: string; size: number }[] | null }
-export const useJob = create<JobState>()(() => ({ job: null, error: {}, models: null }));
-
-export async function refreshModels() {
-  const models = await ollamaModels();
-  useJob.setState({ models });
-  return models;
-}
-
 /** All source documents of an entry joined into one text (with a heading per source). */
 export const entryText = (docs: FullGuide[]) => docs.map((d) => (docs.length > 1 ? `## Source: ${d.site === "garmoth" ? "Garmoth" : "BD Foundry"}: ${d.title}\n` : "") + guideText(d.html)).join("\n");
 
-/** Best sheet for an entry: your own AI sheet for this version › the shipped one › rule-based extract. */
+/** Best sheet for an entry: the one shipped with the app › rule-based extract of the live guide.
+ *  (Cheat sheets are condensed by the developer with scripts/precondense-guides.mjs and ship with each release.) */
 export function cachedBrief(e: Entry, docs: FullGuide[] | null): CachedBrief & { key: string; premade?: boolean; outdated?: boolean } {
   const briefs = useMech.getState().briefs;
-  const prefix = `${BRIEF_VERSION}|${e.id}|${(e.modified ?? "").slice(0, 19)}|`;
-  const preferred = useSettings.getState().aiModel;
-  const ai = Object.entries(briefs).filter(([k]) => k.startsWith(prefix) && !k.endsWith("|rules")).sort(([a], [z]) => Number(z.endsWith(`|${preferred}`)) - Number(a.endsWith(`|${preferred}`)));
-  if (ai.length) return { key: ai[0][0], ...ai[0][1] };
   if (e.topic) return { key: `premade|${e.id}`, brief: e.topic.brief, engine: e.topic.model, at: Date.parse(e.topic.at), premade: true, outdated: e.outdated };
   const key = briefKey(e.id, e.modified, "rules");
   return { key, ...(briefs[key] ?? { brief: docs ? heuristicBrief(e.title, entryText(docs)) : { summary: "", difficulty: "Unknown", requirements: [], access: [], encounters: [], tips: [], rewards: [] }, engine: "rules", at: Date.now() }) };
-}
-
-/** Condense an entry (all its sources) with the local model in the background, caching the result. */
-export async function condenseAI(e: Entry, docs: FullGuide[], force = false): Promise<void> {
-  if (useJob.getState().job) return;
-  const { aiBriefs, aiModel } = useSettings.getState();
-  if (!aiBriefs) return;
-  const models = await refreshModels();
-  const model = pickModel(models, aiModel);
-  if (!model) return;
-  const key = briefKey(e.id, e.modified, model);
-  if (!force && useMech.getState().briefs[key]) return;
-  if (!force && e.topic && !e.outdated) return; // the shipped sheet is current
-  const parts = chunks(entryText(docs));
-  useJob.setState({ job: { slug: e.id, model, part: 0, parts: parts.length, startedAt: Date.now() }, error: { ...useJob.getState().error, [e.id]: "" } });
-  try {
-    const briefs: Brief[] = [];
-    for (let i = 0; i < parts.length; i++) {
-      useJob.setState({ job: { slug: e.id, model, part: i + 1, parts: parts.length, startedAt: useJob.getState().job!.startedAt } });
-      briefs.push(await ollamaBrief(e.title + (parts.length > 1 ? ` (part ${i + 1}/${parts.length})` : ""), parts[i], model, e.kind));
-    }
-    useMech.getState().putBrief(key, { brief: merge(briefs), engine: model, at: Date.now() });
-  } catch (err) {
-    useJob.setState({ error: { ...useJob.getState().error, [e.id]: err instanceof Error ? err.message : String(err) } });
-  } finally {
-    useJob.setState({ job: null });
-  }
 }

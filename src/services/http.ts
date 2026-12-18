@@ -32,8 +32,7 @@ export async function getText(url: string, opts: GetOptions = {}): Promise<HttpR
     if (r.stale) log("warn", "http", `offline copy used for ${host(url)}${r.error ? `: ${r.error}` : ""}`);
     return r;
   })().catch((e) => {
-    // the local AI (Ollama) being off is normal, not an error
-    log(url.includes("127.0.0.1:11434") ? "info" : "error", "http", `${host(url)}: ${e instanceof Error ? e.message : String(e)}`);
+    log("error", "http", `${host(url)}: ${e instanceof Error ? e.message : String(e)}`);
     throw e;
   }).finally(() => inflight.delete(k));
   inflight.set(k, p);
@@ -63,16 +62,6 @@ export async function getJson<T = unknown>(url: string, opts: GetOptions = {}): 
 export async function getJsonMeta<T = unknown>(url: string, opts: GetOptions = {}): Promise<{ data: T; meta: HttpResult }> {
   const r = await getText(url, opts);
   return { data: JSON.parse(r.body) as T, meta: r };
-}
-
-/** POST JSON to the local Ollama server (never cached). */
-export async function postJson<T = unknown>(url: string, body: unknown): Promise<T> {
-  const payload = JSON.stringify(body);
-  if (isTauri()) return JSON.parse(await invoke<string>("http_post_json", { url, body: payload }));
-  const res = await fetch(`/__fetch?${new URLSearchParams({ url })}`, { method: "POST", body: payload });
-  const text = await res.text();
-  if (!res.ok) throw new Error(text || `HTTP ${res.status}`);
-  return JSON.parse(text);
 }
 
 /** <img src> for a remote image (downloaded once with a browser UA and cached on disk). */

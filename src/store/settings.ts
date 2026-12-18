@@ -17,8 +17,6 @@ export interface SettingsState {
   warn15m: boolean; // extra warning 15 min before world bosses / wars
   bossWarnMinutes: number; // main pre-spawn alert
   marketRefreshMin: number;
-  aiBriefs: boolean;
-  aiModel: string; // "" = auto
   valuePack: boolean; // used by every tax calculation
   merchantRing: boolean;
   familyFame: number; // affects market tax bonus (0, 1000+, 4000+, 7000+)
@@ -35,8 +33,6 @@ export const useSettings = create<SettingsState>()(
     warn15m: true,
     bossWarnMinutes: 5,
     marketRefreshMin: 15,
-    aiBriefs: true,
-    aiModel: "",
     valuePack: true,
     merchantRing: false,
     familyFame: 0,

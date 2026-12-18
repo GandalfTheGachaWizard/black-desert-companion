@@ -7,7 +7,6 @@ test.describe("Guides", () => {
     await expect(main.getByRole("button", { name: /^Bosses\s*\d+/ })).toBeVisible();
     await expect(main.getByRole("button", { name: /^Zones\s*\d+/ })).toBeVisible();
     await expect(main.getByRole("button", { name: /^Other\s*\d+/ })).toBeVisible();
-    await expect(main.getByText("Local AI off (pre-made sheets still work)")).toBeVisible();
   });
 
   test("guides about the same content are merged into one sheet", async ({ app, page }) => {

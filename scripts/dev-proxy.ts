@@ -5,7 +5,7 @@ import path from "node:path";
 
 const UA = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
 const CACHE = path.resolve(process.cwd(), ".cache/http");
-const ALLOWED = [/^https:\/\/([a-z0-9-]+\.)*(garmoth\.com|arsha\.io|bdoclasshub\.com|bdocodex\.com|pearlcdn\.com|blackdesertfoundry\.com)\//, /^http:\/\/127\.0\.0\.1:11434\//];
+const ALLOWED = [/^https:\/\/([a-z0-9-]+\.)*(garmoth\.com|api\.github\.com|arsha\.io|bdoclasshub\.com|bdocodex\.com|pearlcdn\.com|blackdesertfoundry\.com)\//];
 
 /** Same sniffing as src-tauri mime(): browsers only render SVG in <img> with an explicit image/svg+xml type. */
 function mime(b: Buffer): string {
@@ -82,14 +82,6 @@ export function devProxy(): Plugin {
             res.setHeader("Cache-Control", "max-age=86400");
             res.setHeader("Content-Type", mime(r.body));
             return res.end(r.body);
-          }
-          if (req.method === "POST") {
-            // Ollama: plain pass-through, never cached
-            const chunks: Buffer[] = [];
-            for await (const c of req) chunks.push(c as Buffer);
-            const r = await fetch(target, { method: "POST", body: Buffer.concat(chunks), headers: { "Content-Type": "application/json" } });
-            res.statusCode = r.status;
-            return res.end(Buffer.from(await r.arrayBuffer()));
           }
           const ttl = Number(u.searchParams.get("ttl") ?? "0");
           const force = u.searchParams.get("force") === "1";
