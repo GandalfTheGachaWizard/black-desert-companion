@@ -5,7 +5,7 @@ import { BottomDock } from "./BottomDock";
 
 export function Sidebar({ active }: { active: PageId }) {
   return (
-    <nav className="flex w-[232px] shrink-0 flex-col border-r border-line bg-panel max-[1150px]:w-[60px]">
+    <nav aria-label="Main" className="flex w-[232px] shrink-0 flex-col border-r border-line bg-panel max-[1150px]:w-[60px]">
       <ul className="flex-1 space-y-0.5 overflow-auto p-2.5 pt-3 max-[1150px]:px-1.5">
         {PAGES.map((p, i) => {
           const on = p.id === active;

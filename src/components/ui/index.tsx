@@ -1,4 +1,4 @@
-import { type ReactNode, useEffect, useState } from "react";
+import { type ReactNode, useEffect, useId, useState } from "react";
 import { X, Minus, Plus, Search, Loader2, AlertTriangle, Inbox } from "lucide-react";
 import { imgSrc } from "@/services/http";
 import { clamp } from "@/lib/format";
@@ -147,12 +147,13 @@ export function Modal({ open, onClose, title, children, width = "max-w-lg", foot
     window.addEventListener("keydown", k);
     return () => window.removeEventListener("keydown", k);
   }, [open, onClose]);
+  const titleId = useId();
   if (!open) return null;
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-6 backdrop-blur-[2px]" onMouseDown={onClose}>
-      <div className={cx("card-hero flex max-h-full w-full flex-col", width)} onMouseDown={(e) => e.stopPropagation()}>
+      <div role="dialog" aria-modal="true" aria-labelledby={titleId} className={cx("card-hero flex max-h-full w-full flex-col", width)} onMouseDown={(e) => e.stopPropagation()}>
         <header className="flex items-center border-b border-line px-5 py-3">
-          <h3 className="title-display text-[15px] font-semibold text-gold-hi">{title}</h3>
+          <h3 id={titleId} className="title-display text-[15px] font-semibold text-gold-hi">{title}</h3>
           <button type="button" className="btn-ghost ml-auto" onClick={onClose} aria-label="close"><X size={16} /></button>
         </header>
         <div className="min-h-0 flex-1 overflow-auto p-5">{children}</div>
