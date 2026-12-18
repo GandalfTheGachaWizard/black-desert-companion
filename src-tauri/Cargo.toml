@@ -26,3 +26,9 @@ codegen-units = 1
 lto = true
 opt-level = "s"
 strip = true
+
+# Linux: build libcurl + OpenSSL into the binary instead of using the build machine's. The CI AppImage (Ubuntu 22.04)
+# otherwise ships OpenSSL 3.0.2, whose TLS handshake Garmoth's Cloudflare answers with 403 on every request; a current
+# OpenSSL (vendored, 3.6) passes. Windows keeps Schannel, the system TLS stack.
+[target.'cfg(target_os = "linux")'.dependencies]
+curl = { version = "0.4", features = ["static-curl", "static-ssl", "http2"] }
