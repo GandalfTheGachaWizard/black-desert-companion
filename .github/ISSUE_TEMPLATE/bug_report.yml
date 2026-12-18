@@ -1,0 +1,51 @@
+name: Bug report
+description: "Something is broken or shows wrong numbers. Fastest way: in the app, Settings → Diagnostics → Report a bug."
+title: "[Bug] "
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Tip:** open the app → **Settings → Diagnostics → Report a bug**. It fills in the version, your OS and the error log for you.
+        Reports without an app version and OS are closed automatically.
+  - type: input
+    id: version
+    attributes:
+      label: App version
+      description: "Shown in the top bar and in Settings → Diagnostics (e.g. 0.3.1)."
+      placeholder: "0.1.0"
+    validations:
+      required: true
+  - type: input
+    id: os
+    attributes:
+      label: Operating system
+      description: "e.g. Windows 11, Windows 10, Arch Linux, Ubuntu 24.04"
+      placeholder: "Windows 11"
+    validations:
+      required: true
+  - type: input
+    id: page
+    attributes:
+      label: Page
+      placeholder: "grind / lifeskill / bosses / ..."
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open Grind Spots
+        2. Choose buffs → Loot scroll None
+        3. ...
+  - type: textarea
+    id: logs
+    attributes:
+      label: Diagnostics log
+      description: "Filled in by Report a bug. Otherwise Settings → Diagnostics → Copy, and paste here."
+      render: text

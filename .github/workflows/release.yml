@@ -1,0 +1,154 @@
+name: Release
+
+# Runs after CI passes on main.
+#  1. Reads the commits since the last tag (Conventional Commits) and works out the next version:
+#       fix:  -> 0.4.1 -> 0.4.2     feat: -> 0.4.2 -> 0.5.0     major: / feat!: -> 0.5.0 -> 1.0.0
+#     docs/chore/test/ci/refactor commits alone don't release.
+#  2. Commits the version bump to main, tags it, and fast-forwards prod to it: prod = the latest tested release.
+#  3. Builds the Windows exe and the Linux AppImage and publishes a GitHub release with notes.
+# Manual run: Actions -> Release -> Run workflow, to force a patch/minor/major release.
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      bump:
+        description: Version bump
+        type: choice
+        options: [auto, patch, minor, major]
+        default: auto
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  version:
+    if: ${{ github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push') }}
+    runs-on: ubuntu-latest
+    outputs:
+      released: ${{ steps.tag.outputs.released }}
+      version: ${{ steps.plan.outputs.version }}
+      sha: ${{ steps.tag.outputs.sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # the exact commit CI tested (manual runs: current main)
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 26
+      - name: Plan
+        id: plan
+        run: |
+          node scripts/release.mjs next --bump=${{ inputs.bump || 'auto' }} > plan.json
+          cat plan.json
+          echo "bump=$(node -p 'require("./plan.json").bump')" >> "$GITHUB_OUTPUT"
+          echo "version=$(node -p 'require("./plan.json").next')" >> "$GITHUB_OUTPUT"
+          node -p 'require("./plan.json").notes' > notes.md
+      - name: Bump, tag, promote to prod
+        id: tag
+        if: steps.plan.outputs.bump != 'none'
+        env:
+          V: ${{ steps.plan.outputs.version }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git fetch origin main
+          if [ "$(git rev-parse HEAD)" != "$(git rev-parse origin/main)" ]; then
+            echo "main moved on since this CI run; the newer run will release." ; exit 0
+          fi
+          node scripts/release.mjs set "$V"
+          git commit -am "chore(release): v$V [skip ci]"
+          git tag -a "v$V" -F notes.md
+          git push origin HEAD:main "v$V"
+          git push --force origin HEAD:refs/heads/prod
+          echo "released=true" >> "$GITHUB_OUTPUT"
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+      - name: Promote to prod (no release due)
+        if: steps.plan.outputs.bump == 'none'
+        run: echo "No fix/feat/major commits since the last tag; prod stays on the last release."
+      - uses: actions/upload-artifact@v4
+        if: steps.tag.outputs.released == 'true'
+        with:
+          name: notes
+          path: notes.md
+
+  build:
+    needs: version
+    if: needs.version.outputs.released == 'true'
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            asset: Black-Desert-Companion.exe
+          - os: ubuntu-22.04
+            asset: Black-Desert-Companion.AppImage
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.version.outputs.sha }}
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 26
+          cache: pnpm
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+      - name: Linux build dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf
+      - run: pnpm install --frozen-lockfile
+      - name: Build (Windows, single exe)
+        if: runner.os == 'Windows'
+        shell: bash
+        run: |
+          pnpm tauri build --no-bundle
+          mkdir -p out && cp src-tauri/target/release/black-desert-companion.exe "out/${{ matrix.asset }}"
+      - name: Build (Linux, AppImage)
+        if: runner.os == 'Linux'
+        run: |
+          pnpm tauri build --bundles appimage
+          mkdir -p out && cp src-tauri/target/release/bundle/appimage/*.AppImage "out/${{ matrix.asset }}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.asset }}
+          path: out/${{ matrix.asset }}
+
+  publish:
+    needs: [version, build]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Create GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          V: ${{ needs.version.outputs.version }}
+        run: |
+          {
+            cat dist/notes.md
+            echo
+            echo "---"
+            echo "**Windows 10/11**: download \`Black-Desert-Companion.exe\` and run it (no installer; uses Edge WebView2)."
+            echo "**Linux**: \`chmod +x Black-Desert-Companion.AppImage\` and run it."
+            echo
+            echo "Found a bug? In the app: **Settings → Diagnostics → Report a bug** (fills in version, OS and logs)."
+          } > body.md
+          gh release create "v$V" dist/Black-Desert-Companion.exe dist/Black-Desert-Companion.AppImage \
+            --repo "$GITHUB_REPOSITORY" --title "Black Desert Companion $V" --notes-file body.md --latest

@@ -1,0 +1,43 @@
+name: Issue triage
+
+# Bug reports must say which app version and OS they're about; otherwise they're closed with a pointer to the
+# in-app Report a bug button (which fills both in). Editing the issue to add them reopens it.
+on:
+  issues:
+    types: [opened, edited]
+
+permissions:
+  issues: write
+
+jobs:
+  require-version-and-os:
+    if: contains(github.event.issue.labels.*.name, 'bug')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/github-script@v7
+        with:
+          script: |
+            const issue = context.payload.issue;
+            const body = issue.body || "";
+            const field = (label) => {
+              const m = body.match(new RegExp(`### ${label}\\s*\\n+([^\\n#]+)`));
+              const v = m ? m[1].trim() : "";
+              return v && v !== "_No response_" ? v : "";
+            };
+            const version = field("App version"), os = field("Operating system");
+            const ok = /\d+\.\d+\.\d+/.test(version) && os.length > 1;
+            const marker = "<!-- triage:missing-info -->";
+            const params = { owner: context.repo.owner, repo: context.repo.repo, issue_number: issue.number };
+            if (!ok && issue.state === "open") {
+              await github.rest.issues.createComment({ ...params, body: `${marker}\nThanks for the report! Bug reports need the **app version** and your **operating system**, so this one is closed for now.\n\nThe easiest way: in the app open **Settings → Diagnostics → Report a bug**: it fills in both plus the error log. Or edit this issue and add them; it reopens automatically.` });
+              await github.rest.issues.update({ ...params, state: "closed", state_reason: "not_planned" });
+              await github.rest.issues.addLabels({ ...params, labels: ["needs-info"] });
+            } else if (ok && issue.state === "closed" && issue.labels.some((l) => l.name === "needs-info")) {
+              await github.rest.issues.update({ ...params, state: "open" });
+              await github.rest.issues.removeLabel({ ...params, name: "needs-info" }).catch(() => {});
+            }
+            if (ok) {
+              const major = version.split(".").slice(0, 2).join(".");
+              const osLabel = /win/i.test(os) ? "os:windows" : /mac/i.test(os) ? "os:macos" : "os:linux";
+              await github.rest.issues.addLabels({ ...params, labels: [osLabel, `v${major}`] });
+            }

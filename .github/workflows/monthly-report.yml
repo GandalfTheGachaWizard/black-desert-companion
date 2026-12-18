@@ -1,0 +1,61 @@
+name: Monthly report
+
+# Once a month: one issue that summarises everything worth looking at, so the project can be checked monthly.
+#  - open bug reports grouped by app version, OS and page
+#  - whether the live data sources still answer (Garmoth, arsha.io, BDO Class Hub, BD Foundry, BDO Workshop)
+#  - the latest CI / release status
+on:
+  schedule:
+    - cron: "0 9 1 * *"
+  workflow_dispatch:
+
+permissions:
+  issues: write
+  actions: read
+  contents: read
+
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check live data sources
+        id: sources
+        run: |
+          UA="Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+          check() { code=$(curl -s -o /dev/null -w "%{http_code}" -A "$UA" -m 25 "$2" || echo "ERR"); \
+            if [ "$code" = "200" ]; then s="✅"; else s="⚠️"; fi; echo "| $1 | $s $code |" >> sources.md; }
+          echo "| Source | Status |" > sources.md; echo "|---|---|" >> sources.md
+          check "Garmoth API (grind)" "https://api.garmoth.com/api/grind-tracker/locations"
+          check "arsha.io (market)" "https://api.arsha.io/v2/eu/GetWorldMarketHotList"
+          check "BDO Class Hub" "https://bdoclasshub.com/"
+          check "BD Foundry (guides)" "https://www.blackdesertfoundry.com/wp-json/wp/v2/posts?per_page=1"
+          check "BDO Workshop" "https://bdoworkshop.com/"
+          cat sources.md
+      - uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require("fs");
+            const { owner, repo } = context.repo;
+            const bugs = await github.paginate(github.rest.issues.listForRepo, { owner, repo, state: "open", labels: "bug", per_page: 100 });
+            const field = (body, label) => ((body || "").match(new RegExp(`### ${label}\\s*\\n+([^\\n#]+)`)) || [])[1]?.trim() || "?";
+            const group = (key) => {
+              const m = {};
+              for (const b of bugs) { const k = field(b.body, key); (m[k] ??= []).push(`#${b.number}`); }
+              return Object.entries(m).sort((a, b) => b[1].length - a[1].length).map(([k, v]) => `| ${k} | ${v.length} | ${v.join(" ")} |`).join("\n") || "| – | 0 | |";
+            };
+            const month = new Date().toISOString().slice(0, 7);
+            const since = new Date(Date.now() - 31 * 86400e3).toISOString();
+            const closed = (await github.paginate(github.rest.issues.listForRepo, { owner, repo, state: "closed", labels: "bug", since, per_page: 100 })).length;
+            const runs = (await github.rest.actions.listWorkflowRunsForRepo({ owner, repo, branch: "main", per_page: 20 })).data.workflow_runs;
+            const last = (name) => { const r = runs.find((x) => x.name === name); return r ? `${r.conclusion ?? r.status} ([run](${r.html_url}), ${r.created_at.slice(0, 10)})` : "no runs"; };
+            const release = await github.rest.repos.getLatestRelease({ owner, repo }).then((r) => `${r.data.tag_name} (${r.data.published_at.slice(0, 10)})`).catch(() => "none");
+            const body = [
+              `Monthly check for **${month}**. Latest release: **${release}**. CI on main: ${last("CI")}. Release: ${last("Release")}.`,
+              `\n## Open bug reports: ${bugs.length} (closed in the last 31 days: ${closed})`,
+              "\n### By app version\n| Version | Bugs | Issues |\n|---|---|---|\n" + group("App version"),
+              "\n### By OS\n| OS | Bugs | Issues |\n|---|---|---|\n" + group("Operating system"),
+              "\n### By page\n| Page | Bugs | Issues |\n|---|---|---|\n" + group("Page"),
+              "\n## Live data sources\n" + fs.readFileSync("sources.md", "utf8"),
+              "\nA ⚠️ source means the app falls back to its bundled snapshot for that data; check whether the site changed its API.",
+            ].join("\n");
+            await github.rest.issues.create({ owner, repo, title: `Monthly report ${month}`, body, labels: ["report"] });

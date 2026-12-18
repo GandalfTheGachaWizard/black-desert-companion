@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Download the latest release
+    url: https://github.com/GandalfTheGachaWizard/black-desert-companion/releases/latest
+    about: Check that the bug still happens on the newest version first.
