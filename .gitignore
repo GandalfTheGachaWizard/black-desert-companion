@@ -8,3 +8,5 @@ src-tauri/gen
 tsconfig.tsbuildinfo
 *.AppImage
 release/
+test-results/
+playwright-report/

@@ -20,7 +20,11 @@ function key(url: string) {
   return createHash("sha1").update(url).digest("hex");
 }
 
+/** BDC_OFFLINE=1 (used by the e2e tests): no network and no disk cache, so the app runs on its bundled snapshots only. */
+const OFFLINE = process.env.BDC_OFFLINE === "1";
+
 async function cachedFetch(url: string, ttl: number, force: boolean, binary: boolean) {
+  if (OFFLINE) throw new Error("offline (BDC_OFFLINE=1)");
   fs.mkdirSync(CACHE, { recursive: true });
   const file = path.join(CACHE, key(url) + (binary ? ".bin" : ".txt"));
   const meta = file + ".json";
