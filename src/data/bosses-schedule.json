@@ -1,0 +1,3753 @@
+{
+ "source": "https://garmoth.com/boss-timer",
+ "takenAt": "2026-12-17T15:51:28.005Z",
+ "entry": "https://assets.garmoth.com/_static/_nuxt/CoG-SyF7-mxrpt339.js",
+ "tables": {
+  "eu": {
+   "mon": [
+    {
+     "bosses": [
+      "uturi",
+      "kutum"
+     ],
+     "time": "00:15"
+    },
+    {
+     "bosses": [
+      "sangoon",
+      "karanda"
+     ],
+     "time": "02:00"
+    },
+    {
+     "bosses": [
+      "sangoon",
+      "nouver"
+     ],
+     "time": "12:00"
+    },
+    {
+     "bosses": [
+      "garmoth"
+     ],
+     "time": "14:00"
+    },
+    {
+     "bosses": [
+      "uturi",
+      "kutum"
+     ],
+     "time": "16:00"
+    },
+    {
+     "bosses": [
+      "rawrrawr"
+     ],
+     "time": "18:00"
+    },
+    {
+     "bosses": [
+      "pigking",
+      "nouver"
+     ],
+     "time": "19:00"
+    },
+    {
+     "bosses": [
+      "bulgasal",
+      "kzarka"
+     ],
+     "time": "22:15"
+    },
+    {
+     "bosses": [
+      "garmoth"
+     ],
+     "time": "23:15"
+    }
+   ],
+   "tue": [
+    {
+     "bosses": [
+      "sangoon",
+      "karanda"
+     ],
+     "time": "00:15"
+    },
+    {
+     "bosses": [
+      "bulgasal",
+      "kutum"
+     ],
+     "time": "12:00"
+    },
+    {
+     "bosses": [
+      "garmoth"
+     ],
+     "time": "14:00"
+    },
+    {
+     "bosses": [
+      "pigking",
+      "nouver"
+     ],
+     "time": "16:00"
+    },
+    {
+     "bosses": [
+      "rawrrawr"
+     ],
+     "time": "18:00"
+    },
+    {
+     "bosses": [
+      "uturi",
+      "kzarka"
+     ],
+     "time": "19:00"
+    },
+    {
+     "bosses": [
+      "quint",
+      "muraka"
+     ],
+     "time": "22:15"
+    },
+    {
+     "bosses": [
+      "garmoth"
+     ],
+     "time": "23:15"
+    }
+   ],
+   "wed": [
+    {
+     "bosses": [
+      "pigking",
+      "kzarka"
+     ],
+     "time": "00:15"
+    },
+    {
+     "bosses": [
+      "sangoon",
+      "karanda"
+     ],
+     "time": "12:00"
+    },
+    {
+     "bosses": [
+      "garmoth"
+     ],
+     "time": "14:00"
+    },
+    {
+     "bosses": [
+      "bulgasal",
+      "offin"
+     ],
+     "time": "16:00"
+    },
+    {
+     "bosses": [
+      "rawrrawr"
+     ],
+     "time": "18:00"
+    },
+    {
+     "bosses": [
+      "vell"
+     ],
+     "time": "19:00"
+    },
+    {
+     "bosses": [
+      "uturi",
+      "nouver"
+     ],
+     "time": "22:15"
+    },
+    {
+     "bosses": [
+      "garmoth"
+     ],
+     "time": "23:15"
+    }
+   ],
+   "thu": [
+    {
+     "bosses": [
+      "uturi",
+      "nouver"
+     ],
+     "time": "00:15"
+    },
+    {
+     "bosses": [
+      "pigking",
+      "kzarka"
+     ],
+     "time": "02:00"
+    },
+    {
+     "bosses": [
+      "garmoth"
+     ],
+     "time": "14:00"
+    },
+    {
+     "bosses": [
+      "sangoon",
+      "karanda"
+     ],
+     "time": "16:00"
+    },
+    {
+     "bosses": [
+      "rawrrawr"
+     ],
+     "time": "18:00"
+    },
+    {
+     "bosses": [
+      "bulgasal",
+      "kutum"
+     ],
+     "time": "19:00"
+    },
+    {
+     "bosses": [
+      "quint",
+      "muraka"
+     ],
+     "time": "22:15"
+    },
+    {
+     "bosses": [
+      "garmoth"
+     ],
+     "time": "23:15"
+    }
+   ],
+   "fri": [
+    {
+     "bosses": [
+      "pigking",
+      "karanda"
+     ],
+     "time": "00:15"
+    },
+    {
+     "bosses": [
+      "bulgasal",
+      "nouver"
+     ],
+     "time": "02:00"
+    },
+    {
+     "bosses": [
+      "uturi",
+      "kutum"
+     ],
+     "time": "12:00"
+    },
+    {
+     "bosses": [
+      "garmoth"
+     ],
+     "time": "14:00"
+    },
+    {
+     "bosses": [
+      "bulgasal",
+      "kzarka"
+     ],
+     "time": "16:00"
+    },
+    {
+     "bosses": [
+      "rawrrawr"
+     ],
+     "time": "18:00"
+    },
+    {
+     "bosses": [
+      "sangoon",
+      "offin"
+     ],
+     "time": "19:00"
+    },
+    {
+     "bosses": [
+      "pigking",
+      "kutum"
+     ],
+     "time": "22:15"
+    },
+    {
+     "bosses": [
+      "garmoth"
+     ],
+     "time": "23:15"
+    }
+   ],
+   "sat": [
+    {
+     "bosses": [
+      "bulgasal",
+      "kzarka"
+     ],
+     "time": "00:15"
+    },
+    {
+     "bosses": [
+      "uturi",
+      "offin"
+     ],
+     "time": "02:00"
+    },
+    {
+     "bosses": [
+      "pigking",
+      "nouver"
+     ],
+     "time": "12:00"
+    },
+    {
+     "bosses": [
+      "garmoth"
+     ],
+     "time": "14:00"
+    },
+    {
+     "bosses": [
+      "rawrrawr"
+     ],
+     "time": "18:00"
+    },
+    {
+     "bosses": [
+      "sangoon",
+      "karanda"
+     ],
+     "time": "19:00"
+    }
+   ],
+   "sun": [
+    {
+     "bosses": [
+      "bulgasal",
+      "nouver"
+     ],
+     "time": "00:15"
+    },
+    {
+     "bosses": [
+      "pigking",
+      "kutum"
+     ],
+     "time": "02:00"
+    },
+    {
+     "bosses": [
+      "uturi",
+      "kzarka"
+     ],
+     "time": "12:00"
+    },
+    {
+     "bosses": [
+      "garmoth"
+     ],
+     "time": "14:00"
+    },
+    {
+     "bosses": [
+      "vell"
+     ],
+     "time": "16:00"
+    },
+    {
+     "bosses": [
+      "rawrrawr"
+     ],
+     "time": "18:00"
+    },
+    {
+     "bosses": [
+      "garmoth"
+     ],
+     "time": "19:15"
+    },
+    {
+     "bosses": [
+      "sangoon",
+      "karanda"
+     ],
+     "time": "22:15"
+    },
+    {
+     "bosses": [
+      "garmoth"
+     ],
+     "time": "23:15"
+    }
+   ]
+  },
+  "na": {
+   "mon": [
+    {
+     "bosses": [
+      "pigking",
+      "kzarka"
+     ],
+     "time": "00:00"
+    },
+    {
+     "bosses": [
+      "uturi",
+      "nouver"
+     ],
+     "time": "10:00"
+    },
+    {
+     "bosses": [
+      "garmoth"
+     ],
+     "time": "12:00"
+    },
+    {
+     "bosses": [
+      "rawrrawr"
+     ],
+     "time": "16:00"
+    },
+    {
+     "bosses": [
+      "sangoon",
+      "karanda"
+     ],
+     "time": "17:00"
+    },
+    {
+     "bosses": [
+      "pigking",
+      "kutum"
+     ],
+     "time": "20:15"
+    },
+    {
+     "bosses": [
+      "garmoth"
+     ],
+     "time": "21:15"
+    },
+    {
+     "bosses": [
+      "bulgasal",
+      "offin"
+     ],
+     "time": "22:15"
+    }
+   ],
+   "tue": [
+    {
+     "bosses": [
+      "sangoon",
+      "nouver"
+     ],
+     "time": "00:00"
+    },
+    {
+     "bosses": [
+      "pigking",
+      "kutum"
+     ],
+     "time": "10:00"
+    },
+    {
+     "bosses": [
+      "garmoth"
+     ],
+     "time": "12:00"
+    },
+    {
+     "bosses": [
+      "rawrrawr"
+     ],
+     "time": "16:00"
+    },
+    {
+     "bosses": [
+      "bulgasal",
+      "kzarka"
+     ],
+     "time": "17:00"
+    },
+    {
+     "bosses": [
+      "sangoon",
+      "nouver"
+     ],
+     "time": "20:15"
+    },
+    {
+     "bosses": [
+      "garmoth"
+     ],
+     "time": "21:15"
+    },
+    {
+     "bosses": [
+      "uturi",
+      "karanda"
+     ],
+     "time": "22:15"
+    }
+   ],
+   "wed": [
+    {
+     "bosses": [
+      "pigking",
+      "kutum"
+     ],
+     "time": "00:00"
+    },
+    {
+     "bosses": [
+      "bulgasal",
+      "nouver"
+     ],
+     "time": "10:00"
+    },
+    {
+     "bosses": [
+      "garmoth"
+     ],
+     "time": "12:00"
+    },
+    {
+     "bosses": [
+      "rawrrawr"
+     ],
+     "time": "16:00"
+    },
+    {
+     "bosses": [
+      "vell"
+     ],
+     "time": "17:00"
+    },
+    {
+     "bosses": [
+      "sangoon",
+      "karanda"
+     ],
+     "time": "20:15"
+    },
+    {
+     "bosses": [
+      "garmoth"
+     ],
+     "time": "21:15"
+    },
+    {
+     "bosses": [
+      "uturi",
+      "kzarka"
+     ],
+     "time": "22:15"
+    }
+   ],
+   "thu": [
+    {
+     "bosses": [
+      "bulgasal",
+      "karanda"
+     ],
+     "time": "00:00"
+    },
+    {
+     "bosses": [
+      "sangoon",
+      "kzarka"
+     ],
+     "time": "10:00"
+    },
+    {
+     "bosses": [
+      "garmoth"
+     ],
+     "time": "12:00"
+    },
+    {
+     "bosses": [
+      "quint",
+      "muraka"
+     ],
+     "time": "14:00"
+    },
+    {
+     "bosses": [
+      "rawrrawr"
+     ],
+     "time": "16:00"
+    },
+    {
+     "bosses": [
+      "uturi",
+      "offin"
+     ],
+     "time": "17:00"
+    },
+    {
+     "bosses": [
+      "bulgasal",
+      "kutum"
+     ],
+     "time": "20:15"
+    },
+    {
+     "bosses": [
+      "garmoth"
+     ],
+     "time": "21:15"
+    },
+    {
+     "bosses": [
+      "pigking",
+      "nouver"
+     ],
+     "time": "22:15"
+    }
+   ],
+   "fri": [
+    {
+     "bosses": [
+      "uturi",
+      "kzarka"
+     ],
+     "time": "00:00"
+    },
+    {
+     "bosses": [
+      "bulgasal",
+      "karanda"
+     ],
+     "time": "10:00"
+    },
+    {
+     "bosses": [
+      "garmoth"
+     ],
+     "time": "12:00"
+    },
+    {
+     "bosses": [
+      "sangoon",
+      "kutum"
+     ],
+     "time": "14:00"
+    },
+    {
+     "bosses": [
+      "rawrrawr"
+     ],
+     "time": "16:00"
+    },
+    {
+     "bosses": [
+      "pigking",
+      "nouver"
+     ],
+     "time": "17:00"
+    },
+    {
+     "bosses": [
+      "uturi",
+      "kzarka"
+     ],
+     "time": "20:15"
+    },
+    {
+     "bosses": [
+      "garmoth"
+     ],
+     "time": "21:15"
+    },
+    {
+     "bosses": [
+      "sangoon",
+      "karanda"
+     ],
+     "time": "22:15"
+    }
+   ],
+   "sat": [
+    {
+     "bosses": [
+      "bulgasal",
+      "nouver"
+     ],
+     "time": "00:00"
+    },
+    {
+     "bosses": [
+      "uturi",
+      "kzarka"
+     ],
+     "time": "10:00"
+    },
+    {
+     "bosses": [
+      "garmoth"
+     ],
+     "time": "12:00"
+    },
+    {
+     "bosses": [
+      "rawrrawr"
+     ],
+     "time": "16:00"
+    },
+    {
+     "bosses": [
+      "quint",
+      "muraka"
+     ],
+     "time": "17:00"
+    },
+    {
+     "bosses": [
+      "pigking",
+      "kutum"
+     ],
+     "time": "22:15"
+    }
+   ],
+   "sun": [
+    {
+     "bosses": [
+      "sangoon",
+      "offin"
+     ],
+     "time": "00:00"
+    },
+    {
+     "bosses": [
+      "pigking",
+      "kutum"
+     ],
+     "time": "10:00"
+    },
+    {
+     "bosses": [
+      "garmoth"
+     ],
+     "time": "12:00"
+    },
+    {
+     "bosses": [
+      "vell"
+     ],
+     "time": "14:00"
+    },
+    {
+     "bosses": [
+      "rawrrawr"
+     ],
+     "time": "16:00"
+    },
+    {
+     "bosses": [
+      "garmoth"
+     ],
+     "time": "17:00"
+    },
+    {
+     "bosses": [
+      "uturi",
+      "karanda"
+     ],
+     "time": "20:15"
+    },
+    {
+     "bosses": [
+      "garmoth"
+     ],
+     "time": "21:15"
+    },
+    {
+     "bosses": [
+      "bulgasal",
+      "nouver"
+     ],
+     "time": "22:15"
+    }
+   ]
+  },
+  "jp": {
+   "mon": [
+    {
+     "bosses": [
+      "garmoth"
+     ],
+     "time": "00:15"
+    },
+    {
+     "bosses": [
+      "kzarka",
+      "bulgasal"
+     ],
+     "time": "01:30"
+    },
+    {
+     "bosses": [
+      "nouver",
+      "uturi"
+     ],
+     "time": "11:00"
+    },
+    {
+     "bosses": [
+      "garmoth"
+     ],
+     "time": "14:00"
+    },
+    {
+     "bosses": [
+      "kutum",
+      "pigking"
+     ],
+     "time": "16:00"
+    },
+    {
+     "bosses": [
+      "karanda",
+      "sangoon"
+     ],
+     "time": "19:00"
+    },
+    {
+     "bosses": [
+      "garmoth"
+     ],
+     "time": "20:00"
+    },
+    {
+     "bosses": [
+      "offin",
+      "bulgasal"
+     ],
+     "time": "23:15"
+    }
+   ],
+   "tue": [
+    {
+     "bosses": [
+      "nouver",
+      "uturi"
+     ],
+     "time": "01:30"
+    },
+    {
+     "bosses": [
+      "kutum",
+      "pigking"
+     ],
+     "time": "11:00"
+    },
+    {
+     "bosses": [
+      "garmoth"
+     ],
+     "time": "14:00"
+    },
+    {
+     "bosses": [
+      "nouver",
+      "sangoon"
+     ],
+     "time": "16:00"
+    },
+    {
+     "bosses": [
+      "kzarka",
+      "bulgasal"
+     ],
+     "time": "19:00"
+    },
+    {
+     "bosses": [
+      "garmoth"
+     ],
+     "time": "20:00"
+    },
+    {
+     "bosses": [
+      "karanda",
+      "uturi"
+     ],
+     "time": "23:15"
+    }
+   ],
+   "wed": [
+    {
+     "bosses": [
+      "garmoth"
+     ],
+     "time": "00:15"
+    },
+    {
+     "bosses": [
+      "offin",
+      "pigking"
+     ],
+     "time": "01:30"
+    },
+    {
+     "bosses": [
+      "kzarka",
+      "sangoon"
+     ],
+     "time": "11:00"
+    },
+    {
+     "bosses": [
+      "garmoth"
+     ],
+     "time": "14:00"
+    },
+    {
+     "bosses": [
+      "karanda",
+      "sangoon"
+     ],
+     "time": "16:00"
+    },
+    {
+     "bosses": [
+      "quint",
+      "muraka"
+     ],
+     "time": "19:00"
+    },
+    {
+     "bosses": [
+      "garmoth"
+     ],
+     "time": "20:00"
+    },
+    {
+     "bosses": [
+      "vell"
+     ],
+     "time": "23:15"
+    }
+   ],
+   "thu": [
+    {
+     "bosses": [
+      "karanda",
+      "pigking"
+     ],
+     "time": "01:30"
+    },
+    {
+     "bosses": [
+      "garmoth"
+     ],
+     "time": "14:00"
+    },
+    {
+     "bosses": [
+      "nouver",
+      "bulgasal"
+     ],
+     "time": "16:00"
+    },
+    {
+     "bosses": [
+      "nouver",
+      "uturi"
+     ],
+     "time": "19:00"
+    },
+    {
+     "bosses": [
+      "kzarka",
+      "uturi"
+     ],
+     "time": "20:00"
+    },
+    {
+     "bosses": [
+      "kutum",
+      "pigking"
+     ],
+     "time": "23:15"
+    }
+   ],
+   "fri": [
+    {
+     "bosses": [
+      "garmoth"
+     ],
+     "time": "00:15"
+    },
+    {
+     "bosses": [
+      "kutum",
+      "sangoon"
+     ],
+     "time": "01:30"
+    },
+    {
+     "bosses": [
+      "karanda",
+      "bulgasal"
+     ],
+     "time": "11:00"
+    },
+    {
+     "bosses": [
+      "garmoth"
+     ],
+     "time": "14:00"
+    },
+    {
+     "bosses": [
+      "kzarka",
+      "uturi"
+     ],
+     "time": "16:00"
+    },
+    {
+     "bosses": [
+      "nouver",
+      "pigking"
+     ],
+     "time": "19:00"
+    },
+    {
+     "bosses": [
+      "garmoth"
+     ],
+     "time": "20:00"
+    },
+    {
+     "bosses": [
+      "offin",
+      "sangoon"
+     ],
+     "time": "23:15"
+    }
+   ],
+   "sat": [
+    {
+     "bosses": [
+      "kutum",
+      "bulgasal"
+     ],
+     "time": "01:30"
+    },
+    {
+     "bosses": [
+      "karanda",
+      "uturi"
+     ],
+     "time": "11:00"
+    },
+    {
+     "bosses": [
+      "garmoth"
+     ],
+     "time": "14:00"
+    },
+    {
+     "bosses": [
+      "kzarka",
+      "pigking"
+     ],
+     "time": "16:00"
+    },
+    {
+     "bosses": [
+      "quint",
+      "muraka"
+     ],
+     "time": "19:00"
+    }
+   ],
+   "sun": [
+    {
+     "bosses": [
+      "garmoth"
+     ],
+     "time": "00:15"
+    },
+    {
+     "bosses": [
+      "nouver",
+      "sangoon"
+     ],
+     "time": "01:30"
+    },
+    {
+     "bosses": [
+      "kutum",
+      "bulgasal"
+     ],
+     "time": "11:00"
+    },
+    {
+     "bosses": [
+      "vell"
+     ],
+     "time": "14:00"
+    },
+    {
+     "bosses": [
+      "karanda",
+      "uturi"
+     ],
+     "time": "16:00"
+    },
+    {
+     "bosses": [
+      "kzarka",
+      "sangoon"
+     ],
+     "time": "19:00"
+    },
+    {
+     "bosses": [
+      "kutum",
+      "bulgasal"
+     ],
+     "time": "20:00"
+    },
+    {
+     "bosses": [
+      "nouver",
+      "pigking"
+     ],
+     "time": "23:15"
+    }
+   ]
+  },
+  "kr": {
+   "mon": [
+    {
+     "bosses": [
+      "kzarka",
+      "bulgasal"
+     ],
+     "time": "02:00"
+    },
+    {
+     "bosses": [
+      "nouver",
+      "uturi"
+     ],
+     "time": "11:00"
+    },
+    {
+     "bosses": [
+      "garmoth"
+     ],
+     "time": "14:00"
+    },
+    {
+     "bosses": [
+      "kutum",
+      "pigking"
+     ],
+     "time": "16:00"
+    },
+    {
+     "bosses": [
+      "karanda",
+      "sangoon"
+     ],
+     "time": "20:00"
+    },
+    {
+     "bosses": [
+      "garmoth"
+     ],
+     "time": "23:15"
+    },
+    {
+     "bosses": [
+      "offin",
+      "bulgasal"
+     ],
+     "time": "23:30"
+    }
+   ],
+   "tue": [
+    {
+     "bosses": [
+      "nouver",
+      "uturi"
+     ],
+     "time": "02:00"
+    },
+    {
+     "bosses": [
+      "kutum",
+      "pigking"
+     ],
+     "time": "11:00"
+    },
+    {
+     "bosses": [
+      "garmoth"
+     ],
+     "time": "14:00"
+    },
+    {
+     "bosses": [
+      "nouver",
+      "sangoon"
+     ],
+     "time": "16:00"
+    },
+    {
+     "bosses": [
+      "kzarka",
+      "bulgasal"
+     ],
+     "time": "20:00"
+    },
+    {
+     "bosses": [
+      "garmoth"
+     ],
+     "time": "23:15"
+    },
+    {
+     "bosses": [
+      "karanda",
+      "uturi"
+     ],
+     "time": "23:30"
+    }
+   ],
+   "wed": [
+    {
+     "bosses": [
+      "offin",
+      "pigking"
+     ],
+     "time": "02:00"
+    },
+    {
+     "bosses": [
+      "garmoth"
+     ],
+     "time": "14:00"
+    },
+    {
+     "bosses": [
+      "karanda",
+      "sangoon"
+     ],
+     "time": "16:00"
+    },
+    {
+     "bosses": [
+      "quint",
+      "muraka"
+     ],
+     "time": "19:00"
+    },
+    {
+     "bosses": [
+      "kutum",
+      "bulgasal"
+     ],
+     "time": "20:00"
+    },
+    {
+     "bosses": [
+      "garmoth"
+     ],
+     "time": "23:15"
+    },
+    {
+     "bosses": [
+      "kzarka",
+      "uturi"
+     ],
+     "time": "23:30"
+    }
+   ],
+   "thu": [
+    {
+     "bosses": [
+      "vell"
+     ],
+     "time": "00:15"
+    },
+    {
+     "bosses": [
+      "karanda",
+      "pigking"
+     ],
+     "time": "02:00"
+    },
+    {
+     "bosses": [
+      "kzarka",
+      "sangoon"
+     ],
+     "time": "11:00"
+    },
+    {
+     "bosses": [
+      "garmoth"
+     ],
+     "time": "14:00"
+    },
+    {
+     "bosses": [
+      "nouver",
+      "bulgasal"
+     ],
+     "time": "16:00"
+    },
+    {
+     "bosses": [
+      "nouver",
+      "uturi"
+     ],
+     "time": "20:00"
+    },
+    {
+     "bosses": [
+      "garmoth"
+     ],
+     "time": "23:15"
+    },
+    {
+     "bosses": [
+      "kutum",
+      "pigking"
+     ],
+     "time": "23:30"
+    }
+   ],
+   "fri": [
+    {
+     "bosses": [
+      "kutum",
+      "sangoon"
+     ],
+     "time": "02:00"
+    },
+    {
+     "bosses": [
+      "karanda",
+      "bulgasal"
+     ],
+     "time": "11:00"
+    },
+    {
+     "bosses": [
+      "garmoth"
+     ],
+     "time": "14:00"
+    },
+    {
+     "bosses": [
+      "kzarka",
+      "uturi"
+     ],
+     "time": "16:00"
+    },
+    {
+     "bosses": [
+      "nouver",
+      "pigking"
+     ],
+     "time": "20:00"
+    },
+    {
+     "bosses": [
+      "garmoth"
+     ],
+     "time": "23:15"
+    },
+    {
+     "bosses": [
+      "offin",
+      "sangoon"
+     ],
+     "time": "23:30"
+    }
+   ],
+   "sat": [
+    {
+     "bosses": [
+      "kutum",
+      "bulgasal"
+     ],
+     "time": "02:00"
+    },
+    {
+     "bosses": [
+      "karanda",
+      "uturi"
+     ],
+     "time": "11:00"
+    },
+    {
+     "bosses": [
+      "garmoth"
+     ],
+     "time": "14:00"
+    },
+    {
+     "bosses": [
+      "kzarka",
+      "pigking"
+     ],
+     "time": "16:00"
+    },
+    {
+     "bosses": [
+      "quint",
+      "muraka"
+     ],
+     "time": "19:00"
+    }
+   ],
+   "sun": [
+    {
+     "bosses": [
+      "garmoth"
+     ],
+     "time": "00:15"
+    },
+    {
+     "bosses": [
+      "nouver",
+      "sangoon"
+     ],
+     "time": "02:00"
+    },
+    {
+     "bosses": [
+      "kutum",
+      "bulgasal"
+     ],
+     "time": "11:00"
+    },
+    {
+     "bosses": [
+      "garmoth"
+     ],
+     "time": "14:00"
+    },
+    {
+     "bosses": [
+      "karanda",
+      "uturi"
+     ],
+     "time": "16:00"
+    },
+    {
+     "bosses": [
+      "vell"
+     ],
+     "time": "17:00"
+    },
+    {
+     "bosses": [
+      "kzarka",
+      "sangoon"
+     ],
+     "time": "20:00"
+    },
+    {
+     "bosses": [
+      "garmoth"
+     ],
+     "time": "23:15"
+    },
+    {
+     "bosses": [
+      "nouver",
+      "pigking"
+     ],
+     "time": "23:30"
+    }
+   ]
+  },
+  "ru": {
+   "mon": [
+    {
+     "bosses": [
+      "karanda",
+      "uturi"
+     ],
+     "time": "00:00"
+    },
+    {
+     "bosses": [
+      "garmoth"
+     ],
+     "time": "13:00"
+    },
+    {
+     "bosses": [
+      "nouver",
+      "pigking"
+     ],
+     "time": "14:00"
+    },
+    {
+     "bosses": [
+      "kutum",
+      "sangoon"
+     ],
+     "time": "18:00"
+    },
+    {
+     "bosses": [
+      "kzarka",
+      "bulgasal"
+     ],
+     "time": "19:00"
+    },
+    {
+     "bosses": [
+      "garmoth"
+     ],
+     "time": "22:15"
+    },
+    {
+     "bosses": [
+      "nouver",
+      "pigking"
+     ],
+     "time": "23:00"
+    }
+   ],
+   "tue": [
+    {
+     "bosses": [
+      "kzarka",
+      "sangoon"
+     ],
+     "time": "00:00"
+    },
+    {
+     "bosses": [
+      "garmoth"
+     ],
+     "time": "13:00"
+    },
+    {
+     "bosses": [
+      "kutum",
+      "pigking"
+     ],
+     "time": "16:00"
+    },
+    {
+     "bosses": [
+      "karanda",
+      "bulgasal"
+     ],
+     "time": "18:00"
+    },
+    {
+     "bosses": [
+      "nouver",
+      "uturi"
+     ],
+     "time": "19:00"
+    },
+    {
+     "bosses": [
+      "garmoth"
+     ],
+     "time": "22:15"
+    },
+    {
+     "bosses": [
+      "quint",
+      "muraka"
+     ],
+     "time": "23:00"
+    }
+   ],
+   "wed": [
+    {
+     "bosses": [
+      "kutum",
+      "pigking"
+     ],
+     "time": "00:00"
+    },
+    {
+     "bosses": [
+      "nouver",
+      "bulgasal"
+     ],
+     "time": "12:00"
+    },
+    {
+     "bosses": [
+      "garmoth"
+     ],
+     "time": "13:00"
+    },
+    {
+     "bosses": [
+      "karanda",
+      "uturi"
+     ],
+     "time": "14:00"
+    },
+    {
+     "bosses": [
+      "sangoon",
+      "offin"
+     ],
+     "time": "18:00"
+    },
+    {
+     "bosses": [
+      "garmoth"
+     ],
+     "time": "22:15"
+    },
+    {
+     "bosses": [
+      "vell"
+     ],
+     "time": "23:00"
+    }
+   ],
+   "thu": [
+    {
+     "bosses": [
+      "garmoth"
+     ],
+     "time": "13:00"
+    },
+    {
+     "bosses": [
+      "nouver",
+      "uturi"
+     ],
+     "time": "16:00"
+    },
+    {
+     "bosses": [
+      "kzarka",
+      "bulgasal"
+     ],
+     "time": "18:00"
+    },
+    {
+     "bosses": [
+      "karanda",
+      "pigking"
+     ],
+     "time": "19:00"
+    },
+    {
+     "bosses": [
+      "garmoth"
+     ],
+     "time": "22:15"
+    },
+    {
+     "bosses": [
+      "kzarka",
+      "sangoon"
+     ],
+     "time": "23:00"
+    }
+   ],
+   "fri": [
+    {
+     "bosses": [
+      "nouver",
+      "sangoon"
+     ],
+     "time": "00:00"
+    },
+    {
+     "bosses": [
+      "karanda",
+      "pigking"
+     ],
+     "time": "12:00"
+    },
+    {
+     "bosses": [
+      "garmoth"
+     ],
+     "time": "13:00"
+    },
+    {
+     "bosses": [
+      "kutum",
+      "uturi"
+     ],
+     "time": "14:00"
+    },
+    {
+     "bosses": [
+      "kzarka",
+      "bulgasal"
+     ],
+     "time": "19:00"
+    },
+    {
+     "bosses": [
+      "garmoth"
+     ],
+     "time": "22:15"
+    },
+    {
+     "bosses": [
+      "offin",
+      "uturi"
+     ],
+     "time": "23:00"
+    }
+   ],
+   "sat": [
+    {
+     "bosses": [
+      "kzarka",
+      "bulgasal"
+     ],
+     "time": "00:00"
+    },
+    {
+     "bosses": [
+      "nouver",
+      "uturi"
+     ],
+     "time": "10:00"
+    },
+    {
+     "bosses": [
+      "kutum",
+      "pigking"
+     ],
+     "time": "12:00"
+    },
+    {
+     "bosses": [
+      "garmoth"
+     ],
+     "time": "13:00"
+    },
+    {
+     "bosses": [
+      "quint",
+      "muraka"
+     ],
+     "time": "14:00"
+    },
+    {
+     "bosses": [
+      "karanda",
+      "sangoon"
+     ],
+     "time": "16:00"
+    },
+    {
+     "bosses": [
+      "kutum",
+      "bulgasal"
+     ],
+     "time": "18:00"
+    }
+   ],
+   "sun": [
+    {
+     "bosses": [
+      "garmoth"
+     ],
+     "time": "00:00"
+    },
+    {
+     "bosses": [
+      "kzarka",
+      "bulgasal"
+     ],
+     "time": "01:00"
+    },
+    {
+     "bosses": [
+      "kutum",
+      "pigking"
+     ],
+     "time": "10:00"
+    },
+    {
+     "bosses": [
+      "nouver",
+      "sangoon"
+     ],
+     "time": "12:00"
+    },
+    {
+     "bosses": [
+      "garmoth"
+     ],
+     "time": "13:00"
+    },
+    {
+     "bosses": [
+      "vell"
+     ],
+     "time": "16:00"
+    },
+    {
+     "bosses": [
+      "karanda",
+      "uturi"
+     ],
+     "time": "19:00"
+    },
+    {
+     "bosses": [
+      "garmoth"
+     ],
+     "time": "22:15"
+    },
+    {
+     "bosses": [
+      "offin",
+      "sangoon"
+     ],
+     "time": "23:00"
+    }
+   ]
+  },
+  "sa": {
+   "mon": [
+    {
+     "bosses": [
+      "kzarka",
+      "bulgasal"
+     ],
+     "time": "02:00"
+    },
+    {
+     "bosses": [
+      "nouver",
+      "sangoon"
+     ],
+     "time": "11:00"
+    },
+    {
+     "bosses": [
+      "garmoth"
+     ],
+     "time": "14:00"
+    },
+    {
+     "bosses": [
+      "kutum",
+      "pigking"
+     ],
+     "time": "16:00"
+    },
+    {
+     "bosses": [
+      "karanda",
+      "uturi"
+     ],
+     "time": "20:00"
+    },
+    {
+     "bosses": [
+      "garmoth"
+     ],
+     "time": "23:15"
+    },
+    {
+     "bosses": [
+      "offin",
+      "bulgasal"
+     ],
+     "time": "23:30"
+    }
+   ],
+   "tue": [
+    {
+     "bosses": [
+      "nouver",
+      "uturi"
+     ],
+     "time": "02:00"
+    },
+    {
+     "bosses": [
+      "kutum",
+      "pigking"
+     ],
+     "time": "11:00"
+    },
+    {
+     "bosses": [
+      "garmoth"
+     ],
+     "time": "14:00"
+    },
+    {
+     "bosses": [
+      "nouver",
+      "sangoon"
+     ],
+     "time": "16:00"
+    },
+    {
+     "bosses": [
+      "kzarka",
+      "bulgasal"
+     ],
+     "time": "20:00"
+    },
+    {
+     "bosses": [
+      "garmoth"
+     ],
+     "time": "23:15"
+    },
+    {
+     "bosses": [
+      "karanda",
+      "uturi"
+     ],
+     "time": "23:30"
+    }
+   ],
+   "wed": [
+    {
+     "bosses": [
+      "offin",
+      "pigking"
+     ],
+     "time": "02:00"
+    },
+    {
+     "bosses": [
+      "nouver",
+      "uturi"
+     ],
+     "time": "11:00"
+    },
+    {
+     "bosses": [
+      "garmoth"
+     ],
+     "time": "14:00"
+    },
+    {
+     "bosses": [
+      "karanda",
+      "sangoon"
+     ],
+     "time": "16:00"
+    },
+    {
+     "bosses": [
+      "quint",
+      "muraka"
+     ],
+     "time": "19:00"
+    },
+    {
+     "bosses": [
+      "kutum",
+      "pigking"
+     ],
+     "time": "20:00"
+    },
+    {
+     "bosses": [
+      "garmoth"
+     ],
+     "time": "23:15"
+    },
+    {
+     "bosses": [
+      "kzarka",
+      "bulgasal"
+     ],
+     "time": "23:30"
+    }
+   ],
+   "thu": [
+    {
+     "bosses": [
+      "kzarka",
+      "sangoon"
+     ],
+     "time": "11:00"
+    },
+    {
+     "bosses": [
+      "garmoth"
+     ],
+     "time": "14:00"
+    },
+    {
+     "bosses": [
+      "nouver",
+      "bulgasal"
+     ],
+     "time": "16:00"
+    },
+    {
+     "bosses": [
+      "karanda",
+      "uturi"
+     ],
+     "time": "20:00"
+    },
+    {
+     "bosses": [
+      "garmoth"
+     ],
+     "time": "23:15"
+    },
+    {
+     "bosses": [
+      "kutum",
+      "pigking"
+     ],
+     "time": "23:30"
+    }
+   ],
+   "fri": [
+    {
+     "bosses": [
+      "karanda",
+      "sangoon"
+     ],
+     "time": "02:00"
+    },
+    {
+     "bosses": [
+      "offin",
+      "bulgasal"
+     ],
+     "time": "11:00"
+    },
+    {
+     "bosses": [
+      "garmoth"
+     ],
+     "time": "14:00"
+    },
+    {
+     "bosses": [
+      "kzarka",
+      "uturi"
+     ],
+     "time": "16:00"
+    },
+    {
+     "bosses": [
+      "vell"
+     ],
+     "time": "19:00"
+    },
+    {
+     "bosses": [
+      "kutum",
+      "pigking"
+     ],
+     "time": "20:00"
+    },
+    {
+     "bosses": [
+      "garmoth"
+     ],
+     "time": "23:15"
+    },
+    {
+     "bosses": [
+      "nouver",
+      "sangoon"
+     ],
+     "time": "23:30"
+    }
+   ],
+   "sat": [
+    {
+     "bosses": [
+      "kutum",
+      "bulgasal"
+     ],
+     "time": "02:00"
+    },
+    {
+     "bosses": [
+      "karanda",
+      "uturi"
+     ],
+     "time": "11:00"
+    },
+    {
+     "bosses": [
+      "garmoth"
+     ],
+     "time": "14:00"
+    },
+    {
+     "bosses": [
+      "kzarka",
+      "pigking"
+     ],
+     "time": "16:00"
+    },
+    {
+     "bosses": [
+      "quint",
+      "muraka"
+     ],
+     "time": "19:00"
+    }
+   ],
+   "sun": [
+    {
+     "bosses": [
+      "nouver",
+      "sangoon"
+     ],
+     "time": "02:00"
+    },
+    {
+     "bosses": [
+      "kutum",
+      "bulgasal"
+     ],
+     "time": "11:00"
+    },
+    {
+     "bosses": [
+      "garmoth"
+     ],
+     "time": "14:00"
+    },
+    {
+     "bosses": [
+      "karanda",
+      "uturi"
+     ],
+     "time": "16:00"
+    },
+    {
+     "bosses": [
+      "vell"
+     ],
+     "time": "17:00"
+    },
+    {
+     "bosses": [
+      "garmoth"
+     ],
+     "time": "17:30"
+    },
+    {
+     "bosses": [
+      "kzarka",
+      "sangoon"
+     ],
+     "time": "20:00"
+    },
+    {
+     "bosses": [
+      "garmoth"
+     ],
+     "time": "23:15"
+    },
+    {
+     "bosses": [
+      "nouver",
+      "pigking"
+     ],
+     "time": "23:30"
+    }
+   ]
+  },
+  "tw": {
+   "mon": [
+    {
+     "bosses": [
+      "kzarka",
+      "bulgasal"
+     ],
+     "time": "02:00"
+    },
+    {
+     "bosses": [
+      "nouver",
+      "uturi"
+     ],
+     "time": "11:00"
+    },
+    {
+     "bosses": [
+      "garmoth"
+     ],
+     "time": "14:00"
+    },
+    {
+     "bosses": [
+      "offin",
+      "pigking"
+     ],
+     "time": "15:00"
+    },
+    {
+     "bosses": [
+      "quint",
+      "muraka"
+     ],
+     "time": "19:00"
+    },
+    {
+     "bosses": [
+      "karanda",
+      "sangoon"
+     ],
+     "time": "20:00"
+    },
+    {
+     "bosses": [
+      "garmoth"
+     ],
+     "time": "20:30"
+    },
+    {
+     "bosses": [
+      "kutum",
+      "bulgasal"
+     ],
+     "time": "23:30"
+    }
+   ],
+   "tue": [
+    {
+     "bosses": [
+      "nouver",
+      "uturi"
+     ],
+     "time": "02:00"
+    },
+    {
+     "bosses": [
+      "kutum",
+      "pigking"
+     ],
+     "time": "11:00"
+    },
+    {
+     "bosses": [
+      "garmoth"
+     ],
+     "time": "14:00"
+    },
+    {
+     "bosses": [
+      "nouver",
+      "sangoon"
+     ],
+     "time": "15:00"
+    },
+    {
+     "bosses": [
+      "vell"
+     ],
+     "time": "19:00"
+    },
+    {
+     "bosses": [
+      "kzarka",
+      "bulgasal"
+     ],
+     "time": "20:00"
+    },
+    {
+     "bosses": [
+      "garmoth"
+     ],
+     "time": "20:30"
+    },
+    {
+     "bosses": [
+      "karanda",
+      "uturi"
+     ],
+     "time": "23:30"
+    }
+   ],
+   "wed": [
+    {
+     "bosses": [
+      "offin",
+      "pigking"
+     ],
+     "time": "02:00"
+    },
+    {
+     "bosses": [
+      "kzarka",
+      "sangoon"
+     ],
+     "time": "11:00"
+    },
+    {
+     "bosses": [
+      "garmoth"
+     ],
+     "time": "14:00"
+    },
+    {
+     "bosses": [
+      "karanda",
+      "sangoon"
+     ],
+     "time": "15:00"
+    },
+    {
+     "bosses": [
+      "kutum",
+      "bulgasal"
+     ],
+     "time": "20:00"
+    },
+    {
+     "bosses": [
+      "garmoth"
+     ],
+     "time": "20:30"
+    },
+    {
+     "bosses": [
+      "kzarka",
+      "uturi"
+     ],
+     "time": "23:30"
+    }
+   ],
+   "thu": [
+    {
+     "bosses": [
+      "karanda",
+      "pigking"
+     ],
+     "time": "02:00"
+    },
+    {
+     "bosses": [
+      "garmoth"
+     ],
+     "time": "14:00"
+    },
+    {
+     "bosses": [
+      "nouver",
+      "bulgasal"
+     ],
+     "time": "15:00"
+    },
+    {
+     "bosses": [
+      "nouver",
+      "uturi"
+     ],
+     "time": "20:00"
+    },
+    {
+     "bosses": [
+      "garmoth"
+     ],
+     "time": "20:30"
+    },
+    {
+     "bosses": [
+      "kutum",
+      "pigking"
+     ],
+     "time": "23:30"
+    }
+   ],
+   "fri": [
+    {
+     "bosses": [
+      "kutum",
+      "sangoon"
+     ],
+     "time": "02:00"
+    },
+    {
+     "bosses": [
+      "karanda",
+      "bulgasal"
+     ],
+     "time": "11:00"
+    },
+    {
+     "bosses": [
+      "garmoth"
+     ],
+     "time": "14:00"
+    },
+    {
+     "bosses": [
+      "kzarka",
+      "uturi"
+     ],
+     "time": "15:00"
+    },
+    {
+     "bosses": [
+      "nouver",
+      "pigking"
+     ],
+     "time": "20:00"
+    },
+    {
+     "bosses": [
+      "garmoth"
+     ],
+     "time": "20:30"
+    },
+    {
+     "bosses": [
+      "offin",
+      "sangoon"
+     ],
+     "time": "23:30"
+    }
+   ],
+   "sat": [
+    {
+     "bosses": [
+      "quint",
+      "muraka"
+     ],
+     "time": "00:15"
+    },
+    {
+     "bosses": [
+      "kutum",
+      "bulgasal"
+     ],
+     "time": "02:00"
+    },
+    {
+     "bosses": [
+      "karanda",
+      "uturi"
+     ],
+     "time": "11:00"
+    },
+    {
+     "bosses": [
+      "garmoth"
+     ],
+     "time": "14:00"
+    },
+    {
+     "bosses": [
+      "kzarka",
+      "pigking"
+     ],
+     "time": "15:00"
+    }
+   ],
+   "sun": [
+    {
+     "bosses": [
+      "garmoth"
+     ],
+     "time": "00:15"
+    },
+    {
+     "bosses": [
+      "nouver",
+      "sangoon"
+     ],
+     "time": "02:00"
+    },
+    {
+     "bosses": [
+      "kutum",
+      "bulgasal"
+     ],
+     "time": "11:00"
+    },
+    {
+     "bosses": [
+      "garmoth"
+     ],
+     "time": "14:00"
+    },
+    {
+     "bosses": [
+      "karanda",
+      "uturi"
+     ],
+     "time": "15:00"
+    },
+    {
+     "bosses": [
+      "vell"
+     ],
+     "time": "16:00"
+    },
+    {
+     "bosses": [
+      "kzarka",
+      "sangoon"
+     ],
+     "time": "20:00"
+    },
+    {
+     "bosses": [
+      "garmoth"
+     ],
+     "time": "20:30"
+    },
+    {
+     "bosses": [
+      "nouver",
+      "pigking"
+     ],
+     "time": "23:30"
+    }
+   ]
+  },
+  "asia": {
+   "mon": [
+    {
+     "bosses": [
+      "karanda",
+      "bulgasal"
+     ],
+     "time": "01:30"
+    },
+    {
+     "bosses": [
+      "kzarka",
+      "uturi"
+     ],
+     "time": "11:00"
+    },
+    {
+     "bosses": [
+      "garmoth"
+     ],
+     "time": "14:00"
+    },
+    {
+     "bosses": [
+      "kutum",
+      "pigking"
+     ],
+     "time": "15:00"
+    },
+    {
+     "bosses": [
+      "karanda",
+      "sangoon"
+     ],
+     "time": "20:00"
+    },
+    {
+     "bosses": [
+      "garmoth"
+     ],
+     "time": "23:15"
+    },
+    {
+     "bosses": [
+      "offin",
+      "uturi"
+     ],
+     "time": "23:30"
+    }
+   ],
+   "tue": [
+    {
+     "bosses": [
+      "nouver",
+      "sangoon"
+     ],
+     "time": "01:30"
+    },
+    {
+     "bosses": [
+      "kutum",
+      "pigking"
+     ],
+     "time": "11:00"
+    },
+    {
+     "bosses": [
+      "garmoth"
+     ],
+     "time": "14:00"
+    },
+    {
+     "bosses": [
+      "kzarka",
+      "sangoon"
+     ],
+     "time": "15:00"
+    },
+    {
+     "bosses": [
+      "quint",
+      "muraka"
+     ],
+     "time": "19:00"
+    },
+    {
+     "bosses": [
+      "kzarka",
+      "uturi"
+     ],
+     "time": "20:00"
+    },
+    {
+     "bosses": [
+      "garmoth"
+     ],
+     "time": "23:15"
+    },
+    {
+     "bosses": [
+      "nouver",
+      "bulgasal"
+     ],
+     "time": "23:30"
+    }
+   ],
+   "wed": [
+    {
+     "bosses": [
+      "offin",
+      "pigking"
+     ],
+     "time": "01:30"
+    },
+    {
+     "bosses": [
+      "nouver",
+      "bulgasal"
+     ],
+     "time": "11:00"
+    },
+    {
+     "bosses": [
+      "garmoth"
+     ],
+     "time": "14:00"
+    },
+    {
+     "bosses": [
+      "karanda",
+      "uturi"
+     ],
+     "time": "15:00"
+    },
+    {
+     "bosses": [
+      "kutum",
+      "bulgasal"
+     ],
+     "time": "20:00"
+    },
+    {
+     "bosses": [
+      "garmoth"
+     ],
+     "time": "23:15"
+    }
+   ],
+   "thu": [
+    {
+     "bosses": [
+      "vell"
+     ],
+     "time": "00:00"
+    },
+    {
+     "bosses": [
+      "kutum",
+      "uturi"
+     ],
+     "time": "01:30"
+    },
+    {
+     "bosses": [
+      "kzarka",
+      "sangoon"
+     ],
+     "time": "11:00"
+    },
+    {
+     "bosses": [
+      "garmoth"
+     ],
+     "time": "14:00"
+    },
+    {
+     "bosses": [
+      "nouver",
+      "pigking"
+     ],
+     "time": "15:00"
+    },
+    {
+     "bosses": [
+      "kzarka",
+      "sangoon"
+     ],
+     "time": "20:00"
+    },
+    {
+     "bosses": [
+      "garmoth"
+     ],
+     "time": "23:15"
+    },
+    {
+     "bosses": [
+      "karanda",
+      "uturi"
+     ],
+     "time": "23:30"
+    }
+   ],
+   "fri": [
+    {
+     "bosses": [
+      "nouver",
+      "sangoon"
+     ],
+     "time": "01:30"
+    },
+    {
+     "bosses": [
+      "kutum",
+      "bulgasal"
+     ],
+     "time": "11:00"
+    },
+    {
+     "bosses": [
+      "garmoth"
+     ],
+     "time": "14:00"
+    },
+    {
+     "bosses": [
+      "karanda",
+      "uturi"
+     ],
+     "time": "15:00"
+    },
+    {
+     "bosses": [
+      "nouver",
+      "pigking"
+     ],
+     "time": "20:00"
+    },
+    {
+     "bosses": [
+      "garmoth"
+     ],
+     "time": "23:15"
+    },
+    {
+     "bosses": [
+      "offin",
+      "bulgasal"
+     ],
+     "time": "23:30"
+    }
+   ],
+   "sat": [
+    {
+     "bosses": [
+      "karanda",
+      "pigking"
+     ],
+     "time": "11:00"
+    },
+    {
+     "bosses": [
+      "garmoth"
+     ],
+     "time": "14:00"
+    },
+    {
+     "bosses": [
+      "kutum",
+      "sangoon"
+     ],
+     "time": "15:00"
+    },
+    {
+     "bosses": [
+      "garmoth"
+     ],
+     "time": "18:00"
+    },
+    {
+     "bosses": [
+      "quint",
+      "muraka"
+     ],
+     "time": "19:00"
+    },
+    {
+     "bosses": [
+      "karanda",
+      "bulgasal"
+     ],
+     "time": "20:00"
+    }
+   ],
+   "sun": [
+    {
+     "bosses": [
+      "kzarka",
+      "pigking"
+     ],
+     "time": "01:30"
+    },
+    {
+     "bosses": [
+      "nouver",
+      "sangoon"
+     ],
+     "time": "11:00"
+    },
+    {
+     "bosses": [
+      "garmoth"
+     ],
+     "time": "14:00"
+    },
+    {
+     "bosses": [
+      "kutum",
+      "bulgasal"
+     ],
+     "time": "15:00"
+    },
+    {
+     "bosses": [
+      "vell"
+     ],
+     "time": "16:00"
+    },
+    {
+     "bosses": [
+      "kzarka",
+      "uturi"
+     ],
+     "time": "20:15"
+    },
+    {
+     "bosses": [
+      "garmoth"
+     ],
+     "time": "23:15"
+    },
+    {
+     "bosses": [
+      "nouver",
+      "pigking"
+     ],
+     "time": "23:30"
+    }
+   ]
+  },
+  "mena": {
+   "mon": [
+    {
+     "bosses": [
+      "nouver",
+      "uturi"
+     ],
+     "time": "11:00"
+    },
+    {
+     "bosses": [
+      "garmoth"
+     ],
+     "time": "14:00"
+    },
+    {
+     "bosses": [
+      "kutum",
+      "pigking"
+     ],
+     "time": "16:00"
+    },
+    {
+     "bosses": [
+      "karanda",
+      "sangoon"
+     ],
+     "time": "20:00"
+    },
+    {
+     "bosses": [
+      "garmoth"
+     ],
+     "time": "23:15"
+    },
+    {
+     "bosses": [
+      "offin",
+      "pigking"
+     ],
+     "time": "23:30"
+    }
+   ],
+   "tue": [
+    {
+     "bosses": [
+      "kutum",
+      "sangoon"
+     ],
+     "time": "01:00"
+    },
+    {
+     "bosses": [
+      "kzarka",
+      "pigking"
+     ],
+     "time": "11:00"
+    },
+    {
+     "bosses": [
+      "garmoth"
+     ],
+     "time": "14:00"
+    },
+    {
+     "bosses": [
+      "karanda",
+      "bulgasal"
+     ],
+     "time": "16:00"
+    },
+    {
+     "bosses": [
+      "kzarka",
+      "uturi"
+     ],
+     "time": "20:00"
+    },
+    {
+     "bosses": [
+      "garmoth"
+     ],
+     "time": "23:15"
+    },
+    {
+     "bosses": [
+      "nouver",
+      "sangoon"
+     ],
+     "time": "23:30"
+    }
+   ],
+   "wed": [
+    {
+     "bosses": [
+      "offin",
+      "pigking"
+     ],
+     "time": "01:00"
+    },
+    {
+     "bosses": [
+      "nouver",
+      "bulgasal"
+     ],
+     "time": "11:00"
+    },
+    {
+     "bosses": [
+      "garmoth"
+     ],
+     "time": "14:00"
+    },
+    {
+     "bosses": [
+      "kzarka",
+      "sangoon"
+     ],
+     "time": "16:00"
+    },
+    {
+     "bosses": [
+      "karanda",
+      "uturi"
+     ],
+     "time": "20:00"
+    },
+    {
+     "bosses": [
+      "garmoth"
+     ],
+     "time": "23:15"
+    },
+    {
+     "bosses": [
+      "kutum",
+      "bulgasal"
+     ],
+     "time": "23:30"
+    }
+   ],
+   "thu": [
+    {
+     "bosses": [
+      "vell"
+     ],
+     "time": "00:15"
+    },
+    {
+     "bosses": [
+      "kzarka",
+      "uturi"
+     ],
+     "time": "01:00"
+    },
+    {
+     "bosses": [
+      "kutum",
+      "sangoon"
+     ],
+     "time": "11:00"
+    },
+    {
+     "bosses": [
+      "garmoth"
+     ],
+     "time": "14:00"
+    },
+    {
+     "bosses": [
+      "karanda",
+      "uturi"
+     ],
+     "time": "16:00"
+    },
+    {
+     "bosses": [
+      "nouver",
+      "pigking"
+     ],
+     "time": "20:00"
+    },
+    {
+     "bosses": [
+      "garmoth"
+     ],
+     "time": "23:15"
+    },
+    {
+     "bosses": [
+      "karanda",
+      "bulgasal"
+     ],
+     "time": "23:30"
+    }
+   ],
+   "fri": [
+    {
+     "bosses": [
+      "nouver",
+      "sangoon"
+     ],
+     "time": "01:00"
+    },
+    {
+     "bosses": [
+      "kzarka",
+      "bulgasal"
+     ],
+     "time": "11:00"
+    },
+    {
+     "bosses": [
+      "garmoth"
+     ],
+     "time": "14:00"
+    },
+    {
+     "bosses": [
+      "nouver",
+      "uturi"
+     ],
+     "time": "16:00"
+    },
+    {
+     "bosses": [
+      "kutum",
+      "bulgasal"
+     ],
+     "time": "20:00"
+    },
+    {
+     "bosses": [
+      "garmoth"
+     ],
+     "time": "23:15"
+    },
+    {
+     "bosses": [
+      "offin",
+      "uturi"
+     ],
+     "time": "23:30"
+    }
+   ],
+   "sat": [
+    {
+     "bosses": [
+      "karanda",
+      "bulgasal"
+     ],
+     "time": "01:00"
+    },
+    {
+     "bosses": [
+      "kutum",
+      "pigking"
+     ],
+     "time": "11:00"
+    },
+    {
+     "bosses": [
+      "garmoth"
+     ],
+     "time": "14:00"
+    },
+    {
+     "bosses": [
+      "kzarka",
+      "sangoon"
+     ],
+     "time": "16:00"
+    }
+   ],
+   "sun": [
+    {
+     "bosses": [
+      "nouver",
+      "uturi"
+     ],
+     "time": "01:00"
+    },
+    {
+     "bosses": [
+      "garmoth"
+     ],
+     "time": "00:15"
+    },
+    {
+     "bosses": [
+      "karanda",
+      "sangoon"
+     ],
+     "time": "11:00"
+    },
+    {
+     "bosses": [
+      "garmoth"
+     ],
+     "time": "14:00"
+    },
+    {
+     "bosses": [
+      "vell"
+     ],
+     "time": "17:00"
+    },
+    {
+     "bosses": [
+      "nouver",
+      "pigking"
+     ],
+     "time": "16:00"
+    },
+    {
+     "bosses": [
+      "kutum",
+      "bulgasal"
+     ],
+     "time": "20:15"
+    },
+    {
+     "bosses": [
+      "garmoth"
+     ],
+     "time": "23:15"
+    },
+    {
+     "bosses": [
+      "kzarka",
+      "pigking"
+     ],
+     "time": "23:30"
+    }
+   ]
+  },
+  "console_eu": {
+   "mon": [
+    {
+     "bosses": [
+      "kzarka",
+      "bulgasal"
+     ],
+     "time": "07:00"
+    },
+    {
+     "bosses": [
+      "offin"
+     ],
+     "time": "15:00"
+    },
+    {
+     "bosses": [
+      "karanda",
+      "sangoon"
+     ],
+     "time": "16:00"
+    },
+    {
+     "bosses": [
+      "kutum",
+      "pigking"
+     ],
+     "time": "17:00"
+    },
+    {
+     "bosses": [
+      "kzarka",
+      "uturi"
+     ],
+     "time": "22:00"
+    },
+    {
+     "bosses": [
+      "kutum",
+      "bulgasal"
+     ],
+     "time": "23:00"
+    }
+   ],
+   "tue": [
+    {
+     "bosses": [
+      "karanda",
+      "uturi"
+     ],
+     "time": "07:00"
+    },
+    {
+     "bosses": [
+      "kzarka",
+      "pigking"
+     ],
+     "time": "16:00"
+    },
+    {
+     "bosses": [
+      "nouver",
+      "sangoon"
+     ],
+     "time": "17:00"
+    },
+    {
+     "bosses": [
+      "kutum",
+      "bulgasal"
+     ],
+     "time": "22:00"
+    },
+    {
+     "bosses": [
+      "nouver",
+      "uturi"
+     ],
+     "time": "23:00"
+    }
+   ],
+   "wed": [
+    {
+     "bosses": [
+      "nouver",
+      "pigking"
+     ],
+     "time": "07:00"
+    },
+    {
+     "bosses": [
+      "kutum",
+      "bulgasal"
+     ],
+     "time": "16:00"
+    },
+    {
+     "bosses": [
+      "karanda",
+      "sangoon"
+     ],
+     "time": "17:00"
+    },
+    {
+     "bosses": [
+      "quint",
+      "muraka",
+      "pigking"
+     ],
+     "time": "22:00"
+    },
+    {
+     "bosses": [
+      "kzarka",
+      "uturi"
+     ],
+     "time": "23:00"
+    }
+   ],
+   "thu": [
+    {
+     "bosses": [
+      "kutum",
+      "pigking"
+     ],
+     "time": "07:00"
+    },
+    {
+     "bosses": [
+      "kzarka",
+      "bulgasal"
+     ],
+     "time": "16:00"
+    },
+    {
+     "bosses": [
+      "nouver",
+      "uturi"
+     ],
+     "time": "17:00"
+    },
+    {
+     "bosses": [
+      "karanda",
+      "pigking"
+     ],
+     "time": "22:00"
+    },
+    {
+     "bosses": [
+      "nouver",
+      "sangoon"
+     ],
+     "time": "23:00"
+    }
+   ],
+   "fri": [
+    {
+     "bosses": [
+      "nouver",
+      "sangoon"
+     ],
+     "time": "07:00"
+    },
+    {
+     "bosses": [
+      "kutum",
+      "pigking"
+     ],
+     "time": "16:00"
+    },
+    {
+     "bosses": [
+      "kzarka",
+      "uturi"
+     ],
+     "time": "17:00"
+    },
+    {
+     "bosses": [
+      "offin",
+      "sangoon"
+     ],
+     "time": "22:00"
+    },
+    {
+     "bosses": [
+      "karanda",
+      "bulgasal"
+     ],
+     "time": "23:00"
+    }
+   ],
+   "sat": [
+    {
+     "bosses": [
+      "karanda",
+      "uturi"
+     ],
+     "time": "11:00"
+    },
+    {
+     "bosses": [
+      "quint",
+      "muraka"
+     ],
+     "time": "14:00"
+    },
+    {
+     "bosses": [
+      "nouver",
+      "bulgasal"
+     ],
+     "time": "22:15"
+    }
+   ],
+   "sun": [
+    {
+     "bosses": [
+      "kutum",
+      "bulgasal"
+     ],
+     "time": "11:00"
+    },
+    {
+     "bosses": [
+      "offin",
+      "sangoon"
+     ],
+     "time": "13:00"
+    },
+    {
+     "bosses": [
+      "karanda",
+      "uturi"
+     ],
+     "time": "14:00"
+    },
+    {
+     "bosses": [
+      "kzarka",
+      "pigking"
+     ],
+     "time": "16:00"
+    },
+    {
+     "bosses": [
+      "nouver",
+      "sangoon"
+     ],
+     "time": "22:00"
+    }
+   ]
+  },
+  "console_na": {
+   "mon": [
+    {
+     "bosses": [
+      "kzarka",
+      "bulgasal"
+     ],
+     "time": "07:00"
+    },
+    {
+     "bosses": [
+      "kutum",
+      "pigking"
+     ],
+     "time": "14:00"
+    },
+    {
+     "bosses": [
+      "offin"
+     ],
+     "time": "16:00"
+    },
+    {
+     "bosses": [
+      "karanda",
+      "sangoon"
+     ],
+     "time": "17:00"
+    },
+    {
+     "bosses": [
+      "kzarka",
+      "uturi"
+     ],
+     "time": "21:00"
+    },
+    {
+     "bosses": [
+      "kutum",
+      "bulgasal"
+     ],
+     "time": "23:00"
+    }
+   ],
+   "tue": [
+    {
+     "bosses": [
+      "karanda",
+      "uturi"
+     ],
+     "time": "07:00"
+    },
+    {
+     "bosses": [
+      "nouver",
+      "sangoon"
+     ],
+     "time": "14:00"
+    },
+    {
+     "bosses": [
+      "kzarka",
+      "pigking"
+     ],
+     "time": "17:00"
+    },
+    {
+     "bosses": [
+      "kutum",
+      "bulgasal"
+     ],
+     "time": "21:00"
+    },
+    {
+     "bosses": [
+      "nouver",
+      "uturi"
+     ],
+     "time": "23:00"
+    }
+   ],
+   "wed": [
+    {
+     "bosses": [
+      "nouver",
+      "pigking"
+     ],
+     "time": "07:00"
+    },
+    {
+     "bosses": [
+      "karanda",
+      "uturi"
+     ],
+     "time": "14:00"
+    },
+    {
+     "bosses": [
+      "kutum",
+      "bulgasal"
+     ],
+     "time": "17:00"
+    },
+    {
+     "bosses": [
+      "quint",
+      "muraka",
+      "sangoon"
+     ],
+     "time": "21:00"
+    },
+    {
+     "bosses": [
+      "kzarka",
+      "pigking"
+     ],
+     "time": "23:00"
+    }
+   ],
+   "thu": [
+    {
+     "bosses": [
+      "kutum",
+      "pigking"
+     ],
+     "time": "07:00"
+    },
+    {
+     "bosses": [
+      "nouver",
+      "uturi"
+     ],
+     "time": "14:00"
+    },
+    {
+     "bosses": [
+      "nouver",
+      "bulgasal"
+     ],
+     "time": "17:00"
+    },
+    {
+     "bosses": [
+      "karanda",
+      "pigking"
+     ],
+     "time": "21:00"
+    },
+    {
+     "bosses": [
+      "kzarka",
+      "sangoon"
+     ],
+     "time": "23:00"
+    }
+   ],
+   "fri": [
+    {
+     "bosses": [
+      "nouver",
+      "sangoon"
+     ],
+     "time": "07:00"
+    },
+    {
+     "bosses": [
+      "kzarka",
+      "uturi"
+     ],
+     "time": "14:00"
+    },
+    {
+     "bosses": [
+      "kutum",
+      "pigking"
+     ],
+     "time": "17:00"
+    },
+    {
+     "bosses": [
+      "offin",
+      "sangoon"
+     ],
+     "time": "21:00"
+    },
+    {
+     "bosses": [
+      "karanda",
+      "bulgasal"
+     ],
+     "time": "23:00"
+    }
+   ],
+   "sat": [
+    {
+     "bosses": [
+      "karanda",
+      "uturi"
+     ],
+     "time": "11:00"
+    },
+    {
+     "bosses": [
+      "quint",
+      "muraka"
+     ],
+     "time": "15:00"
+    },
+    {
+     "bosses": [
+      "sangoon"
+     ],
+     "time": "17:00"
+    },
+    {
+     "bosses": [
+      "nouver",
+      "bulgasal"
+     ],
+     "time": "22:15"
+    }
+   ],
+   "sun": [
+    {
+     "bosses": [
+      "kutum",
+      "bulgasal"
+     ],
+     "time": "11:00"
+    },
+    {
+     "bosses": [
+      "offin"
+     ],
+     "time": "13:00"
+    },
+    {
+     "bosses": [
+      "karanda",
+      "uturi"
+     ],
+     "time": "14:00"
+    },
+    {
+     "bosses": [
+      "kzarka",
+      "sangoon"
+     ],
+     "time": "17:00"
+    },
+    {
+     "bosses": [
+      "nouver",
+      "pigking"
+     ],
+     "time": "21:00"
+    }
+   ]
+  }
+ },
+ "offsets": {
+  "eu": -1,
+  "console_eu": 2,
+  "na": 8,
+  "console_na": 7,
+  "mena": -3,
+  "ru": -3,
+  "sa": 3,
+  "asia": -8,
+  "kr": -9,
+  "jp": -9,
+  "tw": -8
+ }
+}

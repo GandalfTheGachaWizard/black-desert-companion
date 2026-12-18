@@ -1,0 +1,387 @@
+{
+ "slug": "XmPl3Chr4c",
+ "takenAt": "2026-12-17T14:54:42.965Z",
+ "source": "https://garmoth.com/character/XmPl3Chr4c (pinia.GearBuilder)",
+ "character": {
+  "class": 24,
+  "fitness": {
+   "breath": 30,
+   "health": 30,
+   "strength": 30
+  },
+  "level": 62,
+  "name": "",
+  "public": 1,
+  "spec": "succ",
+  "user_url": "XmPl3Usr00",
+  "url": null
+ },
+ "builds": [
+  {
+   "build_id": 10000001,
+   "name": "",
+   "score": {
+    "ap": 324,
+    "dp": 426,
+    "aap": 326,
+    "score": 751
+   },
+   "gear": {
+    "belt": {
+     "caplvl": 0,
+     "enhlvl": 5,
+     "crystals": [
+      0,
+      0
+     ],
+     "main_key": 12264
+    },
+    "book": {
+     "caplvl": 0,
+     "enhlvl": 0,
+     "crystals": [
+      0,
+      0
+     ],
+     "main_key": 0
+    },
+    "tool": {
+     "caplvl": 0,
+     "enhlvl": 0,
+     "crystals": [
+      0,
+      0
+     ],
+     "main_key": 0
+    },
+    "armor": {
+     "caplvl": 0,
+     "enhlvl": 4,
+     "crystals": [
+      0,
+      0
+     ],
+     "main_key": 719898
+    },
+    "ring1": {
+     "caplvl": 0,
+     "enhlvl": 5,
+     "crystals": [
+      0,
+      0
+     ],
+     "main_key": 12084
+    },
+    "ring2": {
+     "caplvl": 0,
+     "enhlvl": 5,
+     "crystals": [
+      0,
+      0
+     ],
+     "main_key": 12084
+    },
+    "shoes": {
+     "caplvl": 0,
+     "enhlvl": 4,
+     "crystals": [
+      0,
+      0
+     ],
+     "main_key": 719900
+    },
+    "gloves": {
+     "caplvl": 0,
+     "enhlvl": 4,
+     "crystals": [
+      0,
+      0
+     ],
+     "main_key": 719899
+    },
+    "helmet": {
+     "caplvl": 0,
+     "enhlvl": 4,
+     "crystals": [
+      0,
+      0
+     ],
+     "main_key": 719897
+    },
+    "earring1": {
+     "caplvl": 0,
+     "enhlvl": 5,
+     "crystals": [
+      0,
+      0
+     ],
+     "main_key": 11871
+    },
+    "earring2": {
+     "caplvl": 0,
+     "enhlvl": 5,
+     "crystals": [
+      0,
+      0
+     ],
+     "main_key": 11871
+    },
+    "necklace": {
+     "caplvl": 0,
+     "enhlvl": 5,
+     "crystals": [
+      0,
+      0
+     ],
+     "main_key": 11669
+    },
+    "artifact1": {
+     "caplvl": 0,
+     "enhlvl": 0,
+     "crystals": [
+      758001,
+      758001
+     ],
+     "main_key": 742269
+    },
+    "artifact2": {
+     "caplvl": 0,
+     "enhlvl": 0,
+     "crystals": [
+      758011,
+      758011
+     ],
+     "main_key": 742269
+    },
+    "sub_weapon": {
+     "caplvl": 0,
+     "enhlvl": 20,
+     "crystals": [
+      0,
+      0
+     ],
+     "main_key": 735017
+    },
+    "main_weapon": {
+     "caplvl": 0,
+     "enhlvl": 20,
+     "crystals": [
+      0,
+      0
+     ],
+     "main_key": 739463
+    },
+    "outfit_armor": {
+     "caplvl": 0,
+     "enhlvl": 0,
+     "crystals": [
+      0,
+      0
+     ],
+     "main_key": 0
+    },
+    "alchemy_stone": {
+     "caplvl": 0,
+     "enhlvl": 0,
+     "crystals": [
+      0,
+      0
+     ],
+     "main_key": 768508
+    },
+    "awakening_weapon": {
+     "caplvl": 0,
+     "enhlvl": 20,
+     "crystals": [
+      0,
+      0
+     ],
+     "main_key": 731324
+    }
+   }
+  },
+  {
+   "build_id": 10000002,
+   "name": "",
+   "score": {
+    "ap": 315,
+    "dp": 431,
+    "aap": 317,
+    "score": 747
+   },
+   "gear": {
+    "belt": {
+     "caplvl": 0,
+     "enhlvl": 4,
+     "crystals": [
+      0,
+      0
+     ],
+     "main_key": 12277
+    },
+    "book": {
+     "caplvl": 0,
+     "enhlvl": 0,
+     "crystals": [
+      0,
+      0
+     ],
+     "main_key": 0
+    },
+    "tool": {
+     "caplvl": 0,
+     "enhlvl": 0,
+     "crystals": [
+      0,
+      0
+     ],
+     "main_key": 0
+    },
+    "armor": {
+     "caplvl": 0,
+     "enhlvl": 4,
+     "crystals": [
+      0,
+      0
+     ],
+     "main_key": 719898
+    },
+    "ring1": {
+     "caplvl": 0,
+     "enhlvl": 5,
+     "crystals": [
+      0,
+      0
+     ],
+     "main_key": 12084
+    },
+    "ring2": {
+     "caplvl": 0,
+     "enhlvl": 5,
+     "crystals": [
+      0,
+      0
+     ],
+     "main_key": 12084
+    },
+    "shoes": {
+     "caplvl": 0,
+     "enhlvl": 4,
+     "crystals": [
+      0,
+      0
+     ],
+     "main_key": 719900
+    },
+    "gloves": {
+     "caplvl": 0,
+     "enhlvl": 4,
+     "crystals": [
+      0,
+      0
+     ],
+     "main_key": 719899
+    },
+    "helmet": {
+     "caplvl": 0,
+     "enhlvl": 4,
+     "crystals": [
+      0,
+      0
+     ],
+     "main_key": 719897
+    },
+    "earring1": {
+     "caplvl": 0,
+     "enhlvl": 5,
+     "crystals": [
+      0,
+      0
+     ],
+     "main_key": 11871
+    },
+    "earring2": {
+     "caplvl": 0,
+     "enhlvl": 4,
+     "crystals": [
+      0,
+      0
+     ],
+     "main_key": 11884
+    },
+    "necklace": {
+     "caplvl": 0,
+     "enhlvl": 4,
+     "crystals": [
+      0,
+      0
+     ],
+     "main_key": 11669
+    },
+    "artifact1": {
+     "caplvl": 0,
+     "enhlvl": 0,
+     "crystals": [
+      758001,
+      758001
+     ],
+     "main_key": 742269
+    },
+    "artifact2": {
+     "caplvl": 0,
+     "enhlvl": 0,
+     "crystals": [
+      758011,
+      758011
+     ],
+     "main_key": 742269
+    },
+    "sub_weapon": {
+     "caplvl": 0,
+     "enhlvl": 20,
+     "crystals": [
+      0,
+      0
+     ],
+     "main_key": 735017
+    },
+    "main_weapon": {
+     "caplvl": 0,
+     "enhlvl": 20,
+     "crystals": [
+      0,
+      0
+     ],
+     "main_key": 739463
+    },
+    "outfit_armor": {
+     "caplvl": 0,
+     "enhlvl": 0,
+     "crystals": [
+      0,
+      0
+     ],
+     "main_key": 0
+    },
+    "alchemy_stone": {
+     "caplvl": 0,
+     "enhlvl": 0,
+     "crystals": [
+      0,
+      0
+     ],
+     "main_key": 768508
+    },
+    "awakening_weapon": {
+     "caplvl": 0,
+     "enhlvl": 20,
+     "crystals": [
+      0,
+      0
+     ],
+     "main_key": 731324
+    }
+   }
+  }
+ ]
+}

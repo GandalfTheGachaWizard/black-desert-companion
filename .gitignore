@@ -1,0 +1,10 @@
+node_modules
+dist
+.cache
+src-tauri/target
+src-tauri/gen
+*.log
+shots/
+tsconfig.tsbuildinfo
+*.AppImage
+release/

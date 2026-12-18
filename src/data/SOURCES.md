@@ -1,0 +1,12 @@
+# Data sources
+
+One line per dataset: file — source URL — how it is produced — date.
+
+- `market-seed.json` — https://api.arsha.io (official Central Market mirror), EU — `node scripts/extract-market-seed.mjs` — see `takenAt` in the file.
+- `character.json` — AP/DP/DR brackets (https://garmoth.com/brackets bracket module) and English stat names (Garmoth en i18n chunk); `scripts/extract-character.mjs`. Item, reforge/lightstone and consumable stats are fetched live from api.garmoth.com.
+- `enhancing.json` — Garmoth enhancing tables (chance/material/durability/pity/softcap per item group), default material prices, stacking tables and caphras tables, evaluated from Garmoth's JS modules by `scripts/extract-enhancing.mjs`. Per-item cron costs and the item→group link come live from api.garmoth.com/api/equipment/items; material prices live from arsha.io.
+- `bosses-schedule.json`: world-boss table + region offsets from the https://garmoth.com/boss-timer entry bundle (`scripts/extract-bosses.mjs`, 2026-12-17); refreshed live every 24 h.
+- `grind-spots.json`: every Garmoth grind spot, community hourly drop rates (GrindCollective), spot notes/categories and drop prices from the https://garmoth.com/grind-tracker/best-grind-spots/218 Nuxt payload (`node scripts/extract-grind.mjs`, 2026-12-17); offline fallback, refreshed live every 12 h, region prices from api.garmoth.com/api/grind-tracker/getGrindTracker every 6 h.
+- `guide-briefs.json`: cheat sheets of every Garmoth guide (trpc guide.getGuides/getGuide) and every Black Desert Foundry guide (https://www.blackdesertfoundry.com/wp-json/wp/v2/posts, category all-guides minus class/region/patch-notes), condensed locally with Ollama by `node scripts/precondense-guides.mjs`; guides about the same content are merged per `src/features/mechanics/topics.ts` (MERGES). `index` lists every topic and its source guides.
+- `lifeskill.json`: BDO Workshop (bdoworkshop.com) snapshot by `node scripts/extract-lifeskill.mjs` (Inertia JSON of /crafting-workshop/plan/<product> for every cooking/alchemy/processing product, /gathering-calculator, /royal-workshop; polite, cached in .cache/bdw). Recipes, yield tables, mastery tables, mass-process batches, crafting treasures, vendor/fallback prices and a sales-per-day snapshot. Market prices are not taken from it: Life Skills prices everything with the Marketplace Tracker (arsha.io).
+- `grind-spots.json` also carries Garmoth's grind buffs (`buffs`) and per-spot `dropRatios`; collective `hourly_rate`s are base rates without buffs (see `spotRows`).

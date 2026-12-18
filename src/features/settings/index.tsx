@@ -1,0 +1,249 @@
+import { useEffect, useState, type ReactNode } from "react";
+import { Bell, Bot, Database, Download, HardDrive, Info, RefreshCw, Scale, Trash2, Upload, User, Volume2 } from "lucide-react";
+import { Card, Chip, Modal, NumberField, PageHeader, Select, Stepper, Toggle } from "@/components/ui";
+import { REGIONS, useSettings, type Region } from "@/store/settings";
+import { useAlerts } from "@/store/alerts";
+import { cacheInfo, clearCache, type CacheInfo } from "@/services/http";
+import { chime, notify } from "@/services/notificationService";
+import { downloadJson, exportAll, importAll, pickJsonFile, resetAll, storageBytes } from "@/services/storageService";
+import { keptShare } from "@/services/marketService";
+import { openUrl } from "@/services/platform";
+import { APP_VERSION } from "@/components/layout/TopBar";
+import { useCharacter } from "@/features/character/store";
+import { syncAll } from "@/features/character/derived";
+import { PREMADE, refreshModels, useJob, useMech } from "@/features/mechanics/data";
+import { pickModel } from "@/features/mechanics/condense";
+import { ago, int, pct } from "@/lib/format";
+import guideBriefs from "@/data/guide-briefs.json";
+import grindSnap from "@/data/grind-spots.json";
+import bossSnap from "@/data/bosses-schedule.json";
+
+/** A made-up example for the family-name placeholder, picked at random each launch. */
+const EXAMPLES = ["Velkarion", "Ashenmoor", "Duskwhisper", "Thornvale", "Kzaran_Hollow", "Mirelight", "Ravencrest", "Sablewind", "Emberglade", "Oakshade_Kin"];
+const exampleFamily = EXAMPLES[Math.floor(Math.random() * EXAMPLES.length)];
+
+const mb = (b: number) => (b >= 1 << 20 ? `${(b / (1 << 20)).toFixed(1)} MB` : `${Math.max(1, Math.round(b / 1024))} KB`);
+
+export default function SettingsPage() {
+  return (
+    <div className="pb-4">
+      <PageHeader title="Settings" subtitle="Everything is stored on this PC. Back it up or move it to another PC with Export / Import." />
+      <div className="grid grid-cols-2 gap-4 max-[1250px]:grid-cols-1">
+        <div className="space-y-4">
+          <Profile />
+          <Market />
+          <Alerts />
+          <CharacterSync />
+        </div>
+        <div className="space-y-4">
+          <Ai />
+          <Data />
+          <Cache />
+          <About />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function Row({ label, hint, children }: { label: ReactNode; hint?: ReactNode; children: ReactNode }) {
+  return (
+    <div className="flex items-center gap-4 border-b border-line/50 py-2.5 last:border-0">
+      <div className="min-w-0 flex-1">
+        <div className="text-[13px]">{label}</div>
+        {hint && <div className="text-[11.5px] text-ink-3">{hint}</div>}
+      </div>
+      <div className="flex shrink-0 items-center gap-2">{children}</div>
+    </div>
+  );
+}
+const T = ({ icon, children }: { icon: ReactNode; children: ReactNode }) => <span className="flex items-center gap-2">{icon}{children}</span>;
+
+function TextField({ value, onChange, placeholder }: { value: string; onChange: (v: string) => void; placeholder?: string }) {
+  const [v, setV] = useState(value);
+  useEffect(() => setV(value), [value]);
+  return <input className="field w-56" value={v} placeholder={placeholder} onChange={(e) => setV(e.target.value)} onBlur={() => onChange(v.trim())} onKeyDown={(e) => e.key === "Enter" && onChange(v.trim())} />;
+}
+
+// ------------------------------------------------------------------ profile
+function Profile() {
+  const s = useSettings();
+  return (
+    <Card title={<T icon={<User size={14} />}>Profile</T>} bodyClass="py-1">
+      <Row label="Family name" hint="Shown on the dashboard"><TextField value={s.familyName} onChange={(v) => s.set({ familyName: v })} placeholder={`e.g. ${exampleFamily}`} /></Row>
+      <Row label="Guild name" hint="Shown on your profile and in Discord callouts"><TextField value={s.guildName} onChange={(v) => s.set({ guildName: v })} placeholder="Your guild" /></Row>
+      <Row label="Server region" hint="Market prices, world-boss schedule and grind prices">
+        <Select className="w-44" value={s.region} onChange={(v) => s.set({ region: v as Region })} options={REGIONS} />
+      </Row>
+    </Card>
+  );
+}
+
+// ------------------------------------------------------------------ market
+function Market() {
+  const s = useSettings();
+  const keep = keptShare({ valuePack: s.valuePack, merchantRing: s.merchantRing, familyFame: s.familyFame });
+  return (
+    <Card title={<T icon={<Scale size={14} />}>Market & tax</T>} actions={<Chip tone="gold">you keep {pct(keep * 100, 2, false)}</Chip>} bodyClass="py-1">
+      <Row label="Value Pack" hint="Used by every after-tax number (market, grind silver/hr, gear worth)"><Toggle checked={s.valuePack} onChange={(v) => s.set({ valuePack: v })} /></Row>
+      <Row label="Rich Merchant's Ring"><Toggle checked={s.merchantRing} onChange={(v) => s.set({ merchantRing: v })} /></Row>
+      <Row label="Family fame" hint="1,000 / 4,000 / 7,000+ give a small extra tax bonus"><NumberField className="w-28" value={s.familyFame} onChange={(v) => s.set({ familyFame: Math.max(0, Math.round(v)) })} placeholder="0" /></Row>
+      <Row label="Market refresh" hint="How often watchlist prices and alerts update in the background (minutes)"><Stepper value={s.marketRefreshMin} min={5} max={240} step={5} onChange={(v) => s.set({ marketRefreshMin: v })} /></Row>
+    </Card>
+  );
+}
+
+// ------------------------------------------------------------------ alerts
+function Alerts() {
+  const s = useSettings();
+  const alerts = useAlerts();
+  return (
+    <Card title={<T icon={<Bell size={14} />}>Alerts</T>} bodyClass="py-1">
+      <Row label="Desktop notifications" hint="World bosses, wars, market price alerts, buffs"><Toggle checked={s.pushNotifications} onChange={(v) => s.set({ pushNotifications: v })} /></Row>
+      <Row label="Sound"><button type="button" className="btn h-7 px-2" onClick={() => chime()} title="Play the alert sound"><Volume2 size={13} />Test</button><Toggle checked={s.soundAlerts} onChange={(v) => s.set({ soundAlerts: v })} /></Row>
+      <Row label="World boss warning" hint="Minutes before spawn"><Stepper value={s.bossWarnMinutes} min={1} max={60} onChange={(v) => s.set({ bossWarnMinutes: v })} /></Row>
+      <Row label="Extra 15-minute warning" hint="For world bosses and node/conquest wars"><Toggle checked={s.warn15m} onChange={(v) => s.set({ warn15m: v })} /></Row>
+      <Row label="Test" hint={`${alerts.items.length} alerts in the Black Spirit drawer`}>
+        <button type="button" className="btn h-7 px-2" onClick={() => notify("Test alert", "Notifications are working.", { kind: "system" })}>Send test</button>
+        <button type="button" className="btn h-7 px-2" disabled={!alerts.items.length} onClick={() => alerts.clear()}>Clear history</button>
+      </Row>
+    </Card>
+  );
+}
+
+// ------------------------------------------------------------------ character
+function CharacterSync() {
+  const autoSync = useCharacter((s) => s.autoSync);
+  const chars = useCharacter((s) => s.characters);
+  const set = useCharacter((s) => s.set);
+  const [busy, setBusy] = useState<string | null>(null);
+  const linked = chars.filter((c) => c.source === "garmoth").length;
+  return (
+    <Card title={<T icon={<RefreshCw size={14} />}>Garmoth characters</T>} bodyClass="py-1">
+      <Row label="Sync on launch" hint="Re-download public Garmoth characters every time the app starts"><Toggle checked={autoSync} onChange={(v) => set({ autoSync: v })} /></Row>
+      <Row label="Sync now" hint={`${linked} linked character${linked === 1 ? "" : "s"}${busy ? ` · ${busy}` : ""}`}>
+        <button type="button" className="btn h-7 px-2" disabled={!linked || busy === "syncing…"} onClick={async () => { setBusy("syncing…"); const e = await syncAll(true); setBusy(e.length ? `${e.length} failed` : "done"); }}>
+          <RefreshCw size={13} />Sync
+        </button>
+      </Row>
+    </Card>
+  );
+}
+
+// ------------------------------------------------------------------ AI
+function Ai() {
+  const s = useSettings();
+  const models = useJob((x) => x.models);
+  const mine = useMech((x) => x.briefs);
+  const setMech = useMech((x) => x.set);
+  useEffect(() => void refreshModels(), []);
+  const chat = (models ?? []).filter((m) => !/embed/i.test(m.name));
+  const auto = models ? pickModel(models, "") : null;
+  const pm = guideBriefs as unknown as { takenAt: string; model: string };
+  const ownAi = Object.keys(mine).filter((k) => !k.endsWith("|rules")).length;
+  return (
+    <Card title={<T icon={<Bot size={14} />}>Guides & local AI</T>} bodyClass="py-1">
+      <Row label="Pre-made cheat sheets" hint={`Shipped with the app, condensed from Garmoth guides with ${pm.model || "a local model"}${pm.takenAt ? ` (${pm.takenAt.slice(0, 10)})` : ""}`}>
+        <Chip tone="gold">{Object.keys(PREMADE).length} guides</Chip>
+      </Row>
+      <Row label="Use my local AI" hint="Condense guides that have no pre-made sheet, or changed since (Ollama on this PC)"><Toggle checked={s.aiBriefs} onChange={(v) => s.set({ aiBriefs: v })} /></Row>
+      <Row label="Ollama" hint={models === null ? "checking…" : chat.length ? `running · ${chat.length} model${chat.length === 1 ? "" : "s"}` : "not running (http://127.0.0.1:11434)"}>
+        <button type="button" className="btn h-7 px-2" onClick={() => void refreshModels()}><RefreshCw size={13} />Check</button>
+        {!chat.length && models !== null && <button type="button" className="btn h-7 px-2" onClick={() => openUrl("https://ollama.com/download")}>Get Ollama</button>}
+      </Row>
+      <Row label="Model" hint="Auto picks the smallest installed chat model">
+        <select className="field h-8 w-60" value={s.aiModel} onChange={(e) => s.set({ aiModel: e.target.value })} disabled={!chat.length}>
+          <option value="">Auto{auto ? ` (${auto})` : ""}</option>
+          {chat.map((m) => <option key={m.name} value={m.name}>{m.name} · {(m.size / 1e9).toFixed(1)} GB</option>)}
+        </select>
+      </Row>
+      <Row label="My cheat sheets" hint={`${ownAi} made by your AI, ${Object.keys(mine).length - ownAi} rule-based, kept on this PC`}>
+        <button type="button" className="btn h-7 px-2" disabled={!Object.keys(mine).length} onClick={() => setMech({ briefs: {} })}><Trash2 size={13} />Clear</button>
+      </Row>
+    </Card>
+  );
+}
+
+// ------------------------------------------------------------------ backup
+function Data() {
+  const [msg, setMsg] = useState<string | null>(null);
+  const [confirm, setConfirm] = useState<null | "reset" | { obj: unknown }>(null);
+  const bytes = storageBytes();
+  const apply = (mode: "replace" | "merge" | "reset") => {
+    try {
+      if (mode === "reset") resetAll();
+      else if (confirm && confirm !== "reset") importAll(confirm.obj, mode);
+      location.reload();
+    } catch (e) {
+      setMsg((e as Error).message);
+      setConfirm(null);
+    }
+  };
+  return (
+    <Card title={<T icon={<Database size={14} />}>Your data</T>} actions={<span className="text-[11px] text-ink-3">{mb(bytes)} stored</span>} bodyClass="py-1">
+      <Row label="Export backup" hint="Characters, watchlist, alerts, war schedule, sessions, settings: one JSON file">
+        <button type="button" className="btn h-7 px-2" onClick={() => { downloadJson(`bdc-backup-${new Date().toISOString().slice(0, 10)}.json`, exportAll()); setMsg("Backup downloaded."); }}><Download size={13} />Export</button>
+      </Row>
+      <Row label="Import backup" hint="Load a backup file (the app reloads)">
+        <button type="button" className="btn h-7 px-2" onClick={async () => { try { setConfirm({ obj: await pickJsonFile() }); } catch (e) { setMsg((e as Error).message); } }}><Upload size={13} />Import</button>
+      </Row>
+      <Row label="Reset everything" hint="Delete all your data in this app (export first!)">
+        <button type="button" className="btn h-7 border-bad/50 px-2 text-bad" onClick={() => setConfirm("reset")}><Trash2 size={13} />Reset</button>
+      </Row>
+      {msg && <div className="pb-2 text-[12px] text-ink-2">{msg}</div>}
+      <Modal open={confirm !== null} onClose={() => setConfirm(null)} title={confirm === "reset" ? "Reset everything?" : "Import backup?"} width="max-w-sm"
+        footer={confirm === "reset"
+          ? <><button type="button" className="btn" onClick={() => setConfirm(null)}>Cancel</button><button type="button" className="btn-gold" onClick={() => apply("reset")}>Delete all</button></>
+          : <><button type="button" className="btn" onClick={() => setConfirm(null)}>Cancel</button><button type="button" className="btn" onClick={() => apply("merge")}>Merge</button><button type="button" className="btn-gold" onClick={() => apply("replace")}>Replace</button></>}>
+        {confirm === "reset"
+          ? "Characters, watchlists, alerts, war schedule, grind sessions and settings will be deleted. This can't be undone."
+          : "Replace swaps all your current data for the backup. Merge only overwrites the parts the backup contains."}
+      </Modal>
+    </Card>
+  );
+}
+
+// ------------------------------------------------------------------ cache
+function Cache() {
+  const [info, setInfo] = useState<CacheInfo | null>(null);
+  const [err, setErr] = useState<string | null>(null);
+  const load = () => cacheInfo().then(setInfo).catch((e) => setErr(String(e?.message ?? e)));
+  useEffect(() => void load(), []);
+  const clear = async (w: "http" | "img") => { await clearCache(w); await load(); };
+  return (
+    <Card title={<T icon={<HardDrive size={14} />}>Offline cache</T>} actions={info && <span className="text-[11px] text-ink-3">{mb(info.http_bytes + info.img_bytes)}</span>} bodyClass="py-1">
+      {err && <div className="py-2 text-[12px] text-bad">{err}</div>}
+      <Row label="Pages & prices" hint={info ? `${int(info.http_files)} files, ${mb(info.http_bytes)}: keeps every page working offline` : "…"}>
+        <button type="button" className="btn h-7 px-2" disabled={!info?.http_files} onClick={() => void clear("http")}>Clear</button>
+      </Row>
+      <Row label="Images" hint={info ? `${int(info.img_files)} files, ${mb(info.img_bytes)}: icons and guide pictures` : "…"}>
+        <button type="button" className="btn h-7 px-2" disabled={!info?.img_files} onClick={() => void clear("img")}>Clear</button>
+      </Row>
+      {info?.path && <div className="truncate pb-2 text-[11px] text-ink-3" title={info.path}>{info.path}</div>}
+    </Card>
+  );
+}
+
+// ------------------------------------------------------------------ about
+function About() {
+  const g = grindSnap as unknown as { takenAt: string };
+  const b = bossSnap as unknown as { takenAt: string };
+  const pm = guideBriefs as unknown as { takenAt: string };
+  return (
+    <Card title={<T icon={<Info size={14} />}>About</T>} bodyClass="space-y-2 text-[12.5px]">
+      <div><b className="title-display text-gold-hi">Black Desert Companion</b> <span className="text-ink-3">v{APP_VERSION}</span></div>
+      <div className="text-ink-2">Live data from Garmoth, arsha.io (Central Market) and BDO Class Hub, with offline copies bundled:</div>
+      <ul className="space-y-0.5 text-ink-2">
+        <li>Grind spots · {g.takenAt ? `${g.takenAt.slice(0, 10)} (${ago(Date.parse(g.takenAt))})` : "–"}</li>
+        <li>World boss schedule · {b.takenAt ? b.takenAt.slice(0, 10) : "–"}</li>
+        <li>Pre-made guide sheets · {pm.takenAt ? pm.takenAt.slice(0, 10) : "–"}</li>
+      </ul>
+      <div className="flex flex-wrap gap-2">
+        {[["Garmoth", "https://garmoth.com"], ["arsha.io", "https://api.arsha.io"], ["BDO Class Hub", "https://bdoclasshub.com"]].map(([n, u]) => (
+          <button key={u} type="button" className="btn h-7 px-2" onClick={() => openUrl(u)}>{n}</button>
+        ))}
+      </div>
+      <div className="text-[11px] text-ink-3">Not affiliated with Pearl Abyss or Garmoth. No logins, no game memory reads, no market automation.</div>
+    </Card>
+  );
+}
