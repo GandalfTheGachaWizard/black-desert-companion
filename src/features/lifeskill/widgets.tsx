@@ -4,7 +4,7 @@ import { Modal, RemoteImg, Select, Stepper, Toggle, cx, GRADE_COLORS } from "@/c
 import { itemIcon, itemIconFallback } from "@/services/marketService";
 import { levelLabel, masteryFromLevel, SKILLS, TIERS, type LifeData, type Skill } from "./logic";
 import { itemGrade, itemName } from "./data";
-import { useLife } from "./store";
+import { useLife, type TableSort } from "./store";
 
 export const SKILL_LABEL: Record<Skill, string> = { cooking: "Cooking", alchemy: "Alchemy", processing: "Processing" };
 
@@ -73,5 +73,49 @@ export function LifeSettingsButton() {
         </div>
       </Modal>
     </>
+  );
+}
+
+// ------------------------------------------------------------------ sortable tables
+/** A column the user can sort by: `get` returns the value (null/undefined sort last), `text` sorts alphabetically. */
+export interface SortCol<R> { id: string; get: (r: R) => number | string | null | undefined; text?: boolean }
+
+/** Sort rows by the table's saved column (bdc:lifeskill → sorts[table]); nulls always last, ties keep input order. */
+export function sortBy<R>(rows: R[], cols: SortCol<R>[], sort: TableSort): R[] {
+  const col = cols.find((c) => c.id === sort.key) ?? cols[0];
+  const dir = sort.desc ? -1 : 1;
+  return rows
+    .map((r, i) => ({ r, i, v: col.get(r) }))
+    .sort((a, b) => {
+      const an = a.v === null || a.v === undefined || (typeof a.v === "number" && Number.isNaN(a.v));
+      const bn = b.v === null || b.v === undefined || (typeof b.v === "number" && Number.isNaN(b.v));
+      if (an || bn) return an === bn ? a.i - b.i : an ? 1 : -1;
+      const c = typeof a.v === "string" || typeof b.v === "string" ? String(a.v).localeCompare(String(b.v)) : (a.v as number) - (b.v as number);
+      return c ? c * dir : a.i - b.i;
+    })
+    .map((x) => x.r);
+}
+
+/** The saved sort of a table and a setter; clicking the active column flips direction, a new one starts high → low
+ *  (A → Z for text columns). */
+export function useTableSort(table: string, fallback: TableSort) {
+  const sorts = useLife((s) => s.sorts) ?? {};
+  const set = useLife((s) => s.set);
+  const sort = sorts[table] ?? fallback;
+  const toggle = (key: string, text = false) =>
+    set({ sorts: { ...sorts, [table]: sort.key === key ? { key, desc: !sort.desc } : { key, desc: !text } } });
+  return { sort, toggle };
+}
+
+/** Clickable header cell: ▾ / ▴ on the active column. */
+export function SortTh({ id, sort, onSort, text, className, title, children }: {
+  id: string; sort: TableSort; onSort: (key: string, text?: boolean) => void; text?: boolean; className?: string; title?: string; children: ReactNode;
+}) {
+  const on = sort.key === id;
+  return (
+    <th className={cx(className, "cursor-pointer select-none whitespace-nowrap hover:text-ink", on && "text-gold-hi")} title={title}
+      aria-sort={on ? (sort.desc ? "descending" : "ascending") : "none"} onClick={() => onSort(id, text)}>
+      {children}{on ? (sort.desc ? " ▾" : " ▴") : ""}
+    </th>
   );
 }

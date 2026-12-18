@@ -6,7 +6,7 @@ import { openUrl } from "@/services/platform";
 import { usePriceBook } from "./data";
 import { gatherRotation, gatherValue, HEDGEHOG, type LifeData, type Minigame } from "./logic";
 import { useLife } from "./store";
-import { ItemLine } from "./widgets";
+import { ItemLine, SortTh, sortBy, useTableSort } from "./widgets";
 
 /** Gathering rotations (BDO Workshop community sessions) priced on the market: silver/hour at your mastery and buffs. */
 export function Gathering({ d }: { d: LifeData }) {
@@ -17,13 +17,23 @@ export function Gathering({ d }: { d: LifeData }) {
   const ids = useMemo(() => [...new Set(g.itemTypes.map((i) => i.item).filter((x): x is number => !!x))], [g]);
   const prices = usePriceBook(d, ids);
   const typeCat = useMemo(() => new Map(g.types.map((t) => [t.id, t.category])), [g]);
+  const { sort, toggle } = useTableSort("gathering", { key: "total", desc: true });
+  const typeName = useMemo(() => new Map(g.types.map((t) => [t.id, t.name])), [g]);
   const rows = useMemo(() => {
     if (!prices.pb) return [];
-    return g.rotations
+    const out = g.rotations
       .filter((r) => st.gatherCategory === null || typeCat.get(r.type) === st.gatherCategory)
       .map((r) => { const res = gatherRotation(r, g, s); return { res, ...gatherValue(res, g, prices.pb!) }; })
       .sort((a, b) => b.total - a.total);
-  }, [g, s, prices.pb, st.gatherCategory, typeCat]);
+    type R = (typeof out)[number];
+    return sortBy<R>(out, [
+      { id: "total", get: (r) => r.total },
+      { id: "name", get: (r) => r.res.rotation.name, text: true },
+      { id: "type", get: (r) => typeName.get(r.res.rotation.type) ?? null, text: true },
+      { id: "gph", get: (r) => r.res.gph },
+      { id: "sessions", get: (r) => r.res.rotation.sessions },
+    ], sort);
+  }, [g, s, prices.pb, st.gatherCategory, typeCat, typeName, sort]);
   const [sel, setSel] = useState<number | null>(null);
   const cur = rows.find((r) => r.res.rotation.id === sel) ?? rows[0] ?? null;
   const cats = [...g.categories].sort((a, b) => a.sort - b.sort || a.name.localeCompare(b.name));
@@ -49,7 +59,13 @@ export function Gathering({ d }: { d: LifeData }) {
         <Card className="min-h-0" bodyClass="overflow-auto p-0">
           {!prices.pb || (prices.loading && !prices.pb.market.size) ? <Loading label="Pricing gathered items…" /> : !rows.length ? <Empty title="No rotation in this category" /> : (
             <table className="tbl text-[12.5px]">
-              <thead className="sticky top-0 z-10 bg-panel"><tr><th>Rotation</th><th>Type</th><th className="text-right">Gathers / h</th><th className="text-right">Sessions</th><th className="text-right">Silver / h</th></tr></thead>
+              <thead className="sticky top-0 z-10 bg-panel"><tr>
+                <SortTh id="name" text sort={sort} onSort={toggle}>Rotation</SortTh>
+                <SortTh id="type" text sort={sort} onSort={toggle}>Type</SortTh>
+                <SortTh id="gph" sort={sort} onSort={toggle} className="text-right">Gathers / h</SortTh>
+                <SortTh id="sessions" sort={sort} onSort={toggle} className="text-right">Sessions</SortTh>
+                <SortTh id="total" sort={sort} onSort={toggle} className="text-right">Silver / h</SortTh>
+              </tr></thead>
               <tbody>
                 {rows.map(({ res, total }) => {
                   const t = g.types.find((x) => x.id === res.rotation.type);

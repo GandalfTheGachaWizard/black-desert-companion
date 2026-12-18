@@ -123,3 +123,14 @@ describe("snapshot", () => {
     expect(b.find((r) => r.recipe.id === trade.recipe.id)!.sale).toBeGreaterThan(trade.sale);
   });
 });
+
+describe("life-skill table sorting", () => {
+  it("sorts by the chosen column, nulls last in both directions, text A→Z", async () => {
+    const { sortBy } = await import("./widgets");
+    const rows = [{ n: "b", v: 2 }, { n: "a", v: null }, { n: "c", v: 5 }];
+    const cols = [{ id: "v", get: (r: (typeof rows)[number]) => r.v }, { id: "n", get: (r: (typeof rows)[number]) => r.n, text: true }];
+    expect(sortBy(rows, cols, { key: "v", desc: true }).map((r) => r.n)).toEqual(["c", "b", "a"]);
+    expect(sortBy(rows, cols, { key: "v", desc: false }).map((r) => r.n)).toEqual(["b", "c", "a"]);
+    expect(sortBy(rows, cols, { key: "n", desc: false }).map((r) => r.n)).toEqual(["a", "b", "c"]);
+  });
+});

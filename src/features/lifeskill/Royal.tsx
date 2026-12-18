@@ -4,14 +4,26 @@ import { silver } from "@/lib/format";
 import { usePriceBook } from "./data";
 import { royalRows, type LifeData } from "./logic";
 import { useLife } from "./store";
-import { ItemLine } from "./widgets";
+import { ItemLine, SortTh, sortBy, useTableSort } from "./widgets";
+import { itemName } from "./data";
 
 /** Royal Workshop (Land of the Morning Light): profit per workshop hour, materials bought on the market. */
 export function Royal({ d }: { d: LifeData }) {
   const st = useLife();
   const ids = useMemo(() => [...new Set(d.royal.recipes.flatMap((r) => r.materials.map((m) => m.id)))], [d]);
   const prices = usePriceBook(d, ids);
-  const rows = useMemo(() => (prices.pb ? royalRows(d, prices.pb, st.tradingLevel, st.bargain) : []), [d, prices.pb, st.tradingLevel, st.bargain]);
+  const { sort, toggle } = useTableSort("royal", { key: "perHour", desc: true });
+  const rows = useMemo(() => {
+    const out = prices.pb ? royalRows(d, prices.pb, st.tradingLevel, st.bargain) : [];
+    type R = (typeof out)[number];
+    return sortBy<R>(out, [
+      { id: "perHour", get: (r) => r.perHour },
+      { id: "name", get: (r) => itemName(d, r.recipe.product), text: true },
+      { id: "hours", get: (r) => r.recipe.hours },
+      { id: "sale", get: (r) => r.sale },
+      { id: "bought", get: (r) => r.bought },
+    ], sort);
+  }, [d, prices.pb, st.tradingLevel, st.bargain, sort]);
   const rooms = useMemo(() => new Map(d.royal.workshops.flatMap((w) => w.rooms.map((r) => [r.key, `${w.name} · ${r.name}`] as const))), [d]);
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-3">
@@ -23,7 +35,14 @@ export function Royal({ d }: { d: LifeData }) {
       <Card className="min-h-0 flex-1" bodyClass="overflow-auto p-0">
         {!prices.pb || (prices.loading && !prices.pb.market.size) ? <Loading label="Pricing materials…" /> : !rows.length ? <Empty title="No recipes" /> : (
           <table className="tbl text-[12.5px]">
-            <thead className="sticky top-0 z-10 bg-panel"><tr><th>Good</th><th>Materials</th><th className="text-right">Hours</th><th className="text-right">Sale</th><th className="text-right">Bought</th><th className="text-right">Profit / hour</th></tr></thead>
+            <thead className="sticky top-0 z-10 bg-panel"><tr>
+              <SortTh id="name" text sort={sort} onSort={toggle}>Good</SortTh>
+              <th>Materials</th>
+              <SortTh id="hours" sort={sort} onSort={toggle} className="text-right">Hours</SortTh>
+              <SortTh id="sale" sort={sort} onSort={toggle} className="text-right">Sale</SortTh>
+              <SortTh id="bought" sort={sort} onSort={toggle} className="text-right">Bought</SortTh>
+              <SortTh id="perHour" sort={sort} onSort={toggle} className="text-right">Profit / hour</SortTh>
+            </tr></thead>
             <tbody>
               {rows.map((r) => (
                 <tr key={r.recipe.id}>

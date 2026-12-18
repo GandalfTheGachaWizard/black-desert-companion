@@ -5,7 +5,15 @@ import { int, silver, ago } from "@/lib/format";
 import { itemName, usePriceBook, useCalcSettings } from "./data";
 import { priceIds, rankCrafts, SKILLS, type CraftRow, type LifeData } from "./logic";
 import { useLife } from "./store";
-import { ItemLine, SKILL_LABEL } from "./widgets";
+import { ItemLine, SKILL_LABEL, SortTh, sortBy, useTableSort, type SortCol } from "./widgets";
+
+const COLS: SortCol<CraftRow>[] = [
+  { id: "perHour", get: (r) => r.perHour },
+  { id: "profit", get: (r) => r.profit },
+  { id: "craftsPerHour", get: (r) => r.craftsPerHour },
+  { id: "salesPerDay", get: (r) => r.salesPerDay },
+  { id: "skill", get: (r) => SKILL_LABEL[r.skill], text: true },
+];
 
 const per = (v: number) => (Math.abs(v) >= 100 ? int(v) : v >= 1 ? v.toFixed(1) : v.toFixed(2));
 
@@ -16,11 +24,14 @@ export function BestSilver({ d }: { d: LifeData }) {
   const ids = useMemo(() => priceIds(d), [d]);
   const prices = usePriceBook(d, ids);
   const [sel, setSel] = useState<number | null>(null);
+  const { sort, toggle } = useTableSort("best", { key: "perHour", desc: true });
   const rows = useMemo(() => (prices.pb && prices.pb.market.size ? rankCrafts(d, settings, prices.pb, st.skills) : []), [d, settings, prices.pb, st.skills]);
   const list = useMemo(() => {
     const t = st.search.trim().toLowerCase();
-    return rows.filter((r) => (!t || itemName(d, r.yields.productId).toLowerCase().includes(t) || r.detail.toLowerCase().includes(t)) && (!st.minSales || r.salesPerDay === null || r.salesPerDay >= st.minSales));
-  }, [rows, st.search, st.minSales, d]);
+    const out = rows.filter((r) => (!t || itemName(d, r.yields.productId).toLowerCase().includes(t) || r.detail.toLowerCase().includes(t)) && (!st.minSales || r.salesPerDay === null || r.salesPerDay >= st.minSales));
+    const cols: SortCol<CraftRow>[] = [...COLS, { id: "name", get: (r) => itemName(d, r.yields.productId), text: true }];
+    return sortBy(out, cols, sort);
+  }, [rows, st.search, st.minSales, d, sort]);
   // remember the top crafts for the dashboard card
   useEffect(() => {
     if (prices.loading || !rows.length) return;
@@ -49,7 +60,15 @@ export function BestSilver({ d }: { d: LifeData }) {
           {!rows.length ? (prices.loading || !prices.pb?.market.size ? <Loading label={`Pricing ${prices.total} items on the Marketplace Tracker…`} /> : <Empty title="No profitable craft found" />) : (
             <table className="tbl text-[12.5px]">
               <thead className="sticky top-0 z-10 bg-panel">
-                <tr><th className="w-8">#</th><th>Product</th><th>Skill</th><th className="text-right">Profit / craft</th><th className="text-right">Crafts / h</th><th className="text-right">Silver / h</th><th className="text-right" title="Snapshot from BDO Workshop's market tracker">Sold / day</th></tr>
+                <tr>
+                  <th className="w-8">#</th>
+                  <SortTh id="name" text sort={sort} onSort={toggle}>Product</SortTh>
+                  <SortTh id="skill" text sort={sort} onSort={toggle}>Skill</SortTh>
+                  <SortTh id="profit" sort={sort} onSort={toggle} className="text-right">Profit / craft</SortTh>
+                  <SortTh id="craftsPerHour" sort={sort} onSort={toggle} className="text-right">Crafts / h</SortTh>
+                  <SortTh id="perHour" sort={sort} onSort={toggle} className="text-right">Silver / h</SortTh>
+                  <SortTh id="salesPerDay" sort={sort} onSort={toggle} className="text-right" title="Snapshot from BDO Workshop's market tracker">Sold / day</SortTh>
+                </tr>
               </thead>
               <tbody>
                 {list.slice(0, 400).map((r, i) => (

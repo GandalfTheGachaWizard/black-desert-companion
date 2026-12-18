@@ -3,6 +3,8 @@ import { persisted } from "@/store/persist";
 import { DEFAULT_GATHER, type GatherSettings, type Skill } from "./logic";
 
 export type LifeView = "best" | "planner" | "gathering" | "royal";
+/** Column sort of one table (key = column id, desc = high → low). */
+export interface TableSort { key: string; desc: boolean }
 
 /** Persisted life-skill state (key bdc:lifeskill). Level index: Beginner 1 = 1 … Guru 1 = 81 (BDO Workshop's scale). */
 export interface LifeState {
@@ -31,6 +33,8 @@ export interface LifeState {
   // royal workshop
   tradingLevel: number;
   bargain: boolean;
+  /** Column sort per table ("best", "gathering", "royal"); missing = the table's default (silver/hour, high → low). */
+  sorts: Record<string, TableSort>;
   /** Top crafts from the last ranking (for the dashboard, which doesn't load every price). */
   lastTop: { id: number; name: string; skill: Skill; perHour: number; at: number }[];
   set: (p: Partial<Omit<LifeState, "set">>) => void;
@@ -59,6 +63,7 @@ export const useLife = create<LifeState>()(
     gatherCategory: null,
     tradingLevel: 1,
     bargain: true,
+    sorts: {},
     lastTop: [],
     set: (p) => set(p),
   })),
