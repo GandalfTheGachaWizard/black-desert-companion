@@ -20,7 +20,7 @@ test.describe("Dashboard", () => {
     await app.open("dashboard");
     const main = page.locator("main");
     await expect(main.getByText("Next World Boss")).toBeVisible();
-    await expect(main.getByText("Next Node War")).toBeVisible();
+    await expect(main.getByText(/^(Next (Node War|Conquest War)|(Node War|Conquest War) · live)$/)).toBeVisible(); // Saturday is Conquest War
     await main.getByRole("button", { name: "All spots" }).click();
     await expect(app.heading("Grind Spots")).toBeVisible();
   });
