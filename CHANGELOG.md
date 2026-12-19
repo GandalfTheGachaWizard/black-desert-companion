@@ -2,6 +2,15 @@
 
 Every release of Black Desert Companion, newest first. Generated from the commit messages when a release is published.
 
+## v0.5.0 (2026-12-19)
+
+### Features
+- crystal and consumable presets in the Character Planner (editor with Garmoth's slot rules and limits), saved to your Garmoth account after connecting it in Settings (ead671d)
+- grind spots show Garmoth's total AP needed – cap and total DP for every spot (a90f7dd)
+
+### Fixes
+- deleting a preset on Garmoth no longer reports an error (Garmoth answers with an empty body) (450a43e)
+
 ## v0.4.0 (2026-12-19)
 
 ### Features
