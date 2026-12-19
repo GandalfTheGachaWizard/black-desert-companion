@@ -2,6 +2,16 @@
 
 Every release of Black Desert Companion, newest first. Generated from the commit messages when a release is published.
 
+## v0.4.0 (2026-12-19)
+
+### Features
+- clearer market panel: order book shown as a ladder with depth bars (5c54ff9)
+- market waiting list: items in the registration queue with a live countdown, and a notification when a watched item is queued (a4e0c68)
+- Sailing tab in Life Skills: ship upgrade planner for Carracks, Carrack gear and Panokseon (materials, sources, Crow Coins, quest days) (089a5c7)
+
+### Fixes
+- Windows build: sailing planner logic renamed so it no longer clashes with the Sailing page on case-insensitive file systems (20cbeda)
+
 ## v0.3.0 (2026-12-18)
 
 ### Features
