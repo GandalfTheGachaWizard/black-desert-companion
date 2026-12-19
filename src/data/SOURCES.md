@@ -12,3 +12,4 @@ One line per dataset: file — source URL — how it is produced — date.
 - `sailing.json`: BDO Workshop Carrack Resource Management, by `node scripts/extract-sailing.mjs` (the data literals of the page's JS bundle). Ship upgrade routes (Carracks, Chiro's / Falasi's gear, Panokseon and its gear), required materials, their sources, Crow Coin prices and daily/weekly quest yields.
 - Registration queue (Marketplace → Waiting list): live from arsha.io `GetWorldMarketWaitList`, not bundled.
 - `grind-spots.json` also carries Garmoth's grind buffs (`buffs`) and per-spot `dropRatios`; collective `hourly_rate`s are base rates without buffs (see `spotRows`).
+- grind-spots.json (2026-12-19): spots also keep Garmoth's `initial` → `totalAp` (total AP needed), `cap` (total AP cap) and `total_dp` → `totalDp`, from the same GrindTracker state. Garmoth's spot page shows cap / total_dp under "Max AP"; `initial` is the lower end of the range.

@@ -21,6 +21,14 @@ test.describe("Grind Spots", () => {
     expect(values).toEqual([...values].sort((a, b) => b - a));
   });
 
+  test("each spot shows Garmoth's total AP needed – cap and total DP", async ({ app, page }) => {
+    await app.open("grind");
+    const first = spots(page).first();
+    await expect(first).toContainText(/Total AP [\d,]+–[\d,]+ · DP [\d,]+/);
+    await first.click();
+    await expect(page.getByText("Total AP needed – cap")).toBeVisible();
+  });
+
   test("search narrows the spot list", async ({ app, page }) => {
     await app.open("grind");
     await page.getByPlaceholder("Search spot or zone…").fill("Gyfin");

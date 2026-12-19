@@ -10,7 +10,7 @@ import { useGrind } from "./store";
 import { buffGroup, ECOLOGY, SPECIAL_BUFFS, useDropBuffs, useGrindData, useSpotRows } from "./data";
 import { useMyGear } from "./api";
 import { PREMADE } from "@/features/mechanics/data";
-import { amountFactor, dropTime, rateFactor, crowd, fit, isDead, lootProfile, mechanics, relatedGuides, risk, sortRows, tags, type Fit, type SortKey, type SpotRow } from "./logic";
+import { amountFactor, dropTime, rateFactor, crowd, fit, isDead, lootProfile, mechanics, relatedGuides, risk, sortRows, tags, totalApText, type Fit, type SortKey, type SpotRow } from "./logic";
 
 const PREMADE_LIST = Object.entries(PREMADE).filter(([, p]) => p.kind !== "other").map(([slug, p]) => ({ slug, title: `${p.title} ${p.sources.map((s) => s.title).join(" ")}`, category: "", p }));
 
@@ -59,6 +59,7 @@ export function SpotBrowser() {
                 <div className="truncate text-[11.5px] text-ink-3">
                   <span style={{ color: row.catColor || undefined }}>{row.category || "—"}</span> · {row.ap ?? "?"} AP / {row.dp ?? "?"} DP
                 </div>
+                {totalApText(row) && <div className="num truncate text-[11px] text-ink-3" title="Garmoth's total AP needed – total AP cap, and total DP">{totalApText(row)}</div>}
               </div>
               <div className="shrink-0 text-right">
                 <div className="num text-[13px] font-semibold text-gold-hi">{silver(row.silverHr)}/h</div>
@@ -119,10 +120,12 @@ function Brief({ row, f, ap, dp }: { row: SpotRow; f: Fit; ap: number | null; dp
           </div>
         </div>
       </Card>
-      <div className="grid grid-cols-3 gap-3">
+      <div className="grid grid-cols-2 gap-3">
         <Card bodyClass="p-3"><Tile icon={<Coins size={18} />} label="Silver / hour" value={`≈ ${silver(row.silverHr)}`} sub={`${region.toUpperCase()} prices, after tax, with your drop buffs`} /></Card>
         <Card bodyClass="p-3"><Tile icon={<Trash2 size={18} />} label="Trash / hour" value={int(row.trashHr)} sub={`${int(row.baseTrashHr)} without buffs` + (row.highTrash ? ` · high tier ${int(row.highTrash)}` : "")} /></Card>
-        <Card bodyClass="p-3"><Tile icon={<Shield size={18} />} label="Recommended" value={`${row.ap ?? "?"} / ${row.dp ?? "?"}`} sub={`AP / DP${row.cap ? ` · AP cap ${row.cap}` : ""}`} /></Card>
+        <Card bodyClass="p-3"><Tile icon={<Shield size={18} />} label="Recommended" value={`${row.ap ?? "?"} / ${row.dp ?? "?"}`} sub="AP / DP" /></Card>
+        <Card bodyClass="p-3"><Tile icon={<Swords size={18} />} label="Total AP needed – cap" value={row.totalAp || row.cap ? `${row.totalAp ? int(row.totalAp) : "?"}–${row.cap ? int(row.cap) : "?"}` : "–"}
+          sub={row.totalDp ? `Total DP ${int(row.totalDp)} · from Garmoth` : "Garmoth has no total AP for this spot"} /></Card>
       </div>
       <Card title="Your fit">
         {f.status === "unknown" ? <div className="text-ink-2">Set up your main character in the Character Planner (or type your AP/DP above) to compare your gear with this spot.</div> : (

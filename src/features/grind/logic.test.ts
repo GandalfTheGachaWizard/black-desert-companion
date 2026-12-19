@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
 import snapshot from "@/data/grind-spots.json";
-import { amountFactor, dropTime, lootAmount, NO_BUFFS, rateFactor, crowd, elapsed, fit, isDead, lootProfile, lootSilver, pause, perHour, perSpotAverages, picksFor, resume, risk, sortRows, spotRows, type GrindData, type SpotRow } from "./logic";
+import { amountFactor, dropTime, lootAmount, NO_BUFFS, rateFactor, crowd, elapsed, fit, isDead, lootProfile, lootSilver, pause, perHour, perSpotAverages, picksFor, resume, risk, sortRows, spotRows, totalApText, trimGrind, type GrindData, type SpotRow } from "./logic";
 
 const row = (p: Partial<SpotRow>): SpotRow => ({
-  id: 1, name: "Spot", zone: "", category: "", catColor: "", catSort: 0, ap: 300, dp: 350, cap: null, players: "1", cc: [], mobType: "", specials: [], marni: "",
+  id: 1, name: "Spot", zone: "", category: "", catColor: "", catSort: 0, ap: 300, dp: 350, cap: null, totalAp: null, totalDp: null, players: "1", cc: [], mobType: "", specials: [], marni: "",
   noteTitle: "", noteBody: "", highTrash: null, topTrash: null, trashHr: 0, baseTrashHr: 0, silverHr: 0, sessions: 0, hours: 0, start: "", end: "", items: [], icon: null, iconImg: null, url: "", ...p,
 });
 
@@ -52,6 +52,27 @@ describe("insights", () => {
     const rows = [row({ id: 1, ap: 340, silverHr: 9 }), row({ id: 2, ap: 300, silverHr: 5 })].map((r) => ({ row: r, fit: fit(r, 305, 400) }));
     expect(sortRows(rows, "fit", true).map((x) => x.row.id)).toEqual([2, 1]);
     expect(sortRows(rows, "silver", true).map((x) => x.row.id)).toEqual([1, 2]);
+  });
+});
+
+describe("total AP requirement and caps", () => {
+  // shape of Garmoth's GrindTracker.spots entry (Crypt of Resting Thoughts, 2026-12-19)
+  const state = { pinia: { GrindTracker: { spots: { 262: { id: 262, name: "Crypt of Resting Thoughts", ap: "310", dp: "400", initial: 888, cap: 1130, total_dp: 440, mode: 0, drops: [] } } },
+    GrindCollective: { collectives: [{ grindspot_id: 262, name: "Crypt of Resting Thoughts", total_minutes: 60, drops: [] }] } } };
+  it("keeps Garmoth's total AP range and total DP", () => {
+    const g = trimGrind(state, "test");
+    expect(g.spots["262"]).toMatchObject({ ap: 310, dp: 400, totalAp: 888, cap: 1130, totalDp: 440 });
+    expect(spotRows(g, null, 0.845)[0]).toMatchObject({ totalAp: 888, cap: 1130, totalDp: 440 });
+  });
+  it("wording: needed – cap, then total DP; missing parts left out", () => {
+    expect(totalApText(row({ totalAp: 888, cap: 1130, totalDp: 440 }))).toBe("Total AP 888–1,130 · DP 440");
+    expect(totalApText(row({ totalAp: null, cap: 1130, totalDp: null }))).toBe("Total AP cap 1,130");
+    expect(totalApText(row({ totalAp: 888, cap: null, totalDp: null }))).toBe("Total AP 888+");
+    expect(totalApText(row({}))).toBe(null);
+  });
+  it("the bundled snapshot has them", () => {
+    const g = snapshot as unknown as GrindData;
+    expect(Object.values(g.spots).filter((s) => s.totalAp && s.cap && s.totalDp).length).toBeGreaterThan(50);
   });
 });
 

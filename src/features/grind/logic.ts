@@ -7,6 +7,7 @@
 // ------------------------------------------------------------------ raw data (trimmed Garmoth payload)
 export interface Spot {
   id: number; name: string; ap: number | null; dp: number | null; cap: number | null; players: string | null;
+  totalAp?: number | null; totalDp?: number | null; // Garmoth `initial` / `total_dp`: total AP needed (cap = total AP cap) and total DP
   cc: string[]; specials: string[]; zone: string; mobType: string; mode: number; icon: number | null; trash: number | null;
   drops: string[]; // item keys in Garmoth's display order (the spot's real drop list)
 }
@@ -34,7 +35,7 @@ export function trimGrind(state: any, source: string, takenAt = new Date().toISO
   for (const [k, v] of Object.entries<any>(gt.spots ?? {})) {
     if (!v || typeof v !== "object") continue;
     spots[k] = {
-      id: Number(v.id ?? k), name: String(v.name ?? k), ap: num(v.ap), dp: num(v.dp), cap: num(v.cap), players: v.players ? String(v.players) : null,
+      id: Number(v.id ?? k), name: String(v.name ?? k), ap: num(v.ap), dp: num(v.dp), cap: num(v.cap), totalAp: num(v.initial), totalDp: num(v.total_dp), players: v.players ? String(v.players) : null,
       cc: Array.isArray(v.cc_effects) ? v.cc_effects : [], specials: Array.isArray(v.specials) ? v.specials : [], zone: String(v.zone ?? ""),
       mobType: String(v.mob_type ?? ""), mode: Number(v.mode ?? 0), icon: num(v.icon), trash: num(v.trash),
       drops: (Array.isArray(v.drops) ? [...v.drops] : []).sort((a: any, b: any) => (a.sorting ?? 0) - (b.sorting ?? 0)).map((d: any) => String(d.key ?? `${d.main_key}_${d.sub_key ?? 0}`)),
@@ -118,7 +119,7 @@ export function dropTime(perHour: number): string {
 export interface RowItem { key: string; id: number; name: string; rate: number; baseRate: number; price: number; taxed: boolean; value: number; trash: boolean; img: string | null }
 export interface SpotRow {
   id: number; name: string; zone: string; category: string; catColor: string; catSort: number;
-  ap: number | null; dp: number | null; cap: number | null; players: string | null; cc: string[]; mobType: string; specials: string[];
+  ap: number | null; dp: number | null; cap: number | null; totalAp: number | null; totalDp: number | null; players: string | null; cc: string[]; mobType: string; specials: string[];
   marni: string; noteTitle: string; noteBody: string; highTrash: number | null; topTrash: number | null;
   trashHr: number; baseTrashHr: number; silverHr: number; sessions: number; hours: number; start: string; end: string; items: RowItem[]; icon: number | null; iconImg: string | null; url: string;
 }
@@ -158,7 +159,7 @@ export function spotRows(g: GrindData, prices: PriceMap | null, keep: number, bu
     items.sort((a, b) => b.value - a.value);
     rows.push({
       id: c.spotId, name: c.name || sp?.name || sid, zone: titleCase(sp?.zone ?? ""), category: mt?.category ?? "", catColor: mt?.color ?? "", catSort: mt?.sort ?? 9,
-      ap: sp?.ap ?? null, dp: sp?.dp ?? null, cap: sp?.cap ?? null, players: sp?.players ?? null, cc: sp?.cc ?? [], mobType: sp?.mobType ?? "", specials: sp?.specials ?? [],
+      ap: sp?.ap ?? null, dp: sp?.dp ?? null, cap: sp?.cap ?? null, totalAp: sp?.totalAp ?? null, totalDp: sp?.totalDp ?? null, players: sp?.players ?? null, cc: sp?.cc ?? [], mobType: sp?.mobType ?? "", specials: sp?.specials ?? [],
       marni: mt?.marni ?? "", noteTitle: mt?.noteTitle ?? "", noteBody: mt?.noteBody ?? "", highTrash: mt?.highTrash ?? null, topTrash: mt?.topTrash ?? null,
       trashHr, baseTrashHr, silverHr: silver, sessions: c.sessions, hours: c.minutes / 60, start: c.start, end: c.end, items, icon: sp?.icon ?? null,
       iconImg: (sp?.icon ? g.drops[`${sp.icon}_0`]?.img : null) ?? items.find((i) => i.trash)?.img ?? null,
@@ -168,6 +169,12 @@ export function spotRows(g: GrindData, prices: PriceMap | null, keep: number, bu
   return rows.sort((a, b) => b.silverHr - a.silverHr);
 }
 export const isDead = (r: Pick<SpotRow, "category" | "name">) => r.category === "Dead" || r.name.startsWith("(OLD)");
+/** Garmoth's total AP range (needed – cap) and total DP of a spot, e.g. "Total AP 888–1,130 · DP 440"; null when Garmoth has none. */
+export function totalApText(r: Pick<SpotRow, "totalAp" | "cap" | "totalDp">): string | null {
+  const int = (n: number) => n.toLocaleString("en-US");
+  const ap = r.totalAp && r.cap ? `Total AP ${int(r.totalAp)}–${int(r.cap)}` : r.cap ? `Total AP cap ${int(r.cap)}` : r.totalAp ? `Total AP ${int(r.totalAp)}+` : null;
+  return ap ? ap + (r.totalDp ? ` · DP ${int(r.totalDp)}` : "") : r.totalDp ? `Total DP ${int(r.totalDp)}` : null;
+}
 
 // ------------------------------------------------------------------ insights
 export const CC_NAMES: Record<string, string> = {
