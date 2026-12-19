@@ -48,6 +48,7 @@ export async function garmothApi(method: "GET" | "POST", path: string, body?: un
     if (r.status === 401 || r.status === 419) useGarmothAccount.setState({ user: null, error: msg });
     throw new Error(msg);
   }
+  if (!r.body.trim()) return null; // e.g. /builds/delete answers 200 with an empty body
   try { return JSON.parse(r.body); } catch { throw new Error("Garmoth sent an unexpected answer"); }
 }
 
