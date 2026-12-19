@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { allocate, planRows, routeNeeds, RESOURCES, ROUTE_GROUPS, SAIL, summarize } from "./sailing";
+import { allocate, planRows, routeNeeds, RESOURCES, ROUTE_GROUPS, SAIL, summarize } from "./sailingLogic";
 
 const advance = SAIL.ships.find((s) => s.id === "advance")!;
 

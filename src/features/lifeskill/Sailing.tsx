@@ -5,7 +5,7 @@ import { int } from "@/lib/format";
 import { ItemIcon } from "@/features/market/Inspector";
 import { useLife } from "./store";
 import { SortTh, sortBy, useTableSort } from "./widgets";
-import { allocate, BASE_SHIP, planRows, ROUTE_GROUPS, SAIL, summarize, type PlanRow, type SailResource } from "./sailing";
+import { allocate, BASE_SHIP, planRows, ROUTE_GROUPS, SAIL, summarize, type PlanRow, type SailResource } from "./sailingLogic";
 
 const SOURCE_TONE: Record<string, "gold" | "info" | "good" | "warn" | "epic" | undefined> = {
   bartering: "info", crow_shop: "gold", daily_sailies: "good", weekly_sailies: "good", khan_loot: "epic", fishing: "info", vendor: undefined, exploration_quest: "good", node: "warn",
