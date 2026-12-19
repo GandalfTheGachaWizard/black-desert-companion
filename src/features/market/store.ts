@@ -16,8 +16,9 @@ export interface MarketState {
   alertHeld: Record<string, boolean>; // "<key>:below|above" → condition held at the last check
   lastRefresh: number; // epoch ms of the last quote refresh (background scheduler)
   histRange: HistRange; // inspector history charts: 24h / 7d / 30d / 3 months
+  queueAlerts: boolean; // notify when a watched item enters the registration queue
   layout: "classic" | "game"; // Marketplace page style: watchlist tracker or in-game Central Market
-  gameMain: number | "watch"; // in-game view: Central Market main category id, or your watchlist
+  gameMain: number | "watch" | "queue"; // in-game view: Central Market main category id, or your watchlist
   gameSub: number | null; // null = every sub-category of gameMain
   gameSort: { key: "name" | "price" | "stock" | "trades"; desc: boolean } | null; // null = market order
   set: (p: Partial<Omit<MarketState, "set" | "add" | "update" | "remove">>) => void;
@@ -41,6 +42,7 @@ export const useMarket = create<MarketState>()(
     alertHeld: {},
     lastRefresh: 0,
     histRange: "7d",
+    queueAlerts: true,
     layout: "classic",
     gameMain: "watch",
     gameSub: null,

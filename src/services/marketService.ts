@@ -15,6 +15,7 @@ const ARSHA_REGION: Record<Region, string> = {
   eu: "eu", na: "na", sa: "sa", mena: "mena", asia: "sea", jp: "jp", kr: "kr", ru: "ru", tw: "tw", console_eu: "console_eu", console_na: "console_na",
 };
 const r = (region: Region) => ARSHA_REGION[region] ?? "eu";
+export const arshaRegion = r;
 
 export interface Band {
   id: number; sid: number; name: string; minEnhance: number; maxEnhance: number;

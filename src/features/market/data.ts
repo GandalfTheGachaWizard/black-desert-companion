@@ -3,6 +3,7 @@ import {
   getHistory, getHotList, getQuotes, itemDb, quoteFor, type Band, type HistoryPoint, type HotItem,
 } from "@/services/marketService";
 import { notify } from "@/services/notificationService";
+import { getQueue, type QueuedItem } from "@/services/marketQueue";
 import { recordSample, sampleKey } from "@/services/marketHistory";
 import { useSettings } from "@/store/settings";
 import { silver } from "@/lib/format";
@@ -25,11 +26,15 @@ interface MarketData {
   hot: HotItem[];
   hotLoading: boolean;
   grades: Record<number, number>;
+  queue: QueuedItem[]; // registration queue ("waiting list") of the current region
+  queueAt: number | null;
+  queueLoading: boolean;
+  queueError: string | null;
 }
 
 export const useMarketData = create<MarketData>()(() => ({
   region: "", quotes: {}, fetchedAt: null, stale: false, fromSeed: 0, loading: false, error: null,
-  histories: {}, hot: [], hotLoading: false, grades: {},
+  histories: {}, hot: [], hotLoading: false, grades: {}, queue: [], queueAt: null, queueLoading: false, queueError: null,
 }));
 
 export const histKey = (region: string, id: number, sid: number) => `${region}:${id}:${sid}`;
@@ -120,9 +125,41 @@ export async function loadHot(force = false): Promise<void> {
   void loadGrades();
 }
 
+let queueRun: Promise<void> | null = null;
+/** Registration queue (big items waiting to go on sale); notifies once per queued listing of a watched item. */
+export function loadQueue(force = false): Promise<void> {
+  if (queueRun) return queueRun;
+  const run = (async () => {
+    useMarketData.setState({ queueLoading: true });
+    try {
+      const { items, fetchedAt } = await getQueue(region(), force);
+      useMarketData.setState({ queue: items, queueAt: fetchedAt, queueLoading: false, queueError: null });
+      notifyQueued(items);
+      void loadGrades();
+    } catch (e) {
+      useMarketData.setState({ queueLoading: false, queueError: e instanceof Error ? e.message : String(e) });
+    }
+  })().finally(() => { if (queueRun === run) queueRun = null; });
+  queueRun = run;
+  return run;
+}
+
+/** Watched item in the queue → one notification per listing (id + level + go-live time). */
+export function notifyQueued(items: QueuedItem[]): void {
+  const m = useMarket.getState();
+  if (!m.queueAlerts) return;
+  const watched = new Set(m.watch.map((w) => w.id));
+  for (const q of items) {
+    if (!watched.has(q.id) || q.liveAt <= Date.now()) continue;
+    const mins = Math.max(1, Math.round((q.liveAt - Date.now()) / 60_000));
+    notify(`${q.name} is about to be listed`, `${silver(q.price)} · goes on sale in ~${mins} min (registration queue)`,
+      { kind: "market", dedupeKey: `queue:${region()}:${q.id}:${q.sid}:${q.liveAt}` });
+  }
+}
+
 async function loadGrades() {
   const db = await itemDb();
-  const ids = new Set([...useMarket.getState().watch.map((w) => w.id), ...useMarketData.getState().hot.map((h) => h.id)]);
+  const ids = new Set([...useMarket.getState().watch.map((w) => w.id), ...useMarketData.getState().hot.map((h) => h.id), ...useMarketData.getState().queue.map((h) => h.id)]);
   const grades: Record<number, number> = {};
   for (const id of ids) grades[id] = db.get(id)?.grade ?? 0;
   useMarketData.setState((s) => ({ grades: { ...s.grades, ...grades } }));

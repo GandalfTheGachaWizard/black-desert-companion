@@ -1,7 +1,7 @@
 import { registerBackground } from "@/app/background";
 import { useSettings } from "@/store/settings";
 import { useMarket } from "./store";
-import { refreshQuotes } from "./data";
+import { loadQueue, refreshQuotes } from "./data";
 
 /**
  * Runs on every page: refreshes watchlist quotes every `marketRefreshMin` minutes and checks price alerts
@@ -12,4 +12,11 @@ registerBackground("market", 60_000, async () => {
   const last = useMarket.getState().lastRefresh;
   if (Date.now() - last < every) return;
   await refreshQuotes(every < 10 * 60_000);
+});
+
+/** Registration queue: listings wait ~15 min before going live, so a 2-minute check catches every watched one. */
+registerBackground("market-queue", 120_000, async () => {
+  const m = useMarket.getState();
+  if (!m.queueAlerts || !m.watch.length) return;
+  await loadQueue(false);
 });

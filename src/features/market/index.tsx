@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ArrowDown, ArrowUp, Bell, Flame, MoreHorizontal, RefreshCw, Star } from "lucide-react";
+import { ArrowDown, ArrowUp, Bell, Flame, Hourglass, MoreHorizontal, RefreshCw, Star } from "lucide-react";
 import { lastDays, maxEnhance, quoteFor, searchItems, type ItemInfo } from "@/services/marketService";
 import { Card, Empty, ErrorBox, Loading, PageHeader, Pill, PillGroup, SearchInput, Select, SourceNote, Toggle, cx } from "@/components/ui";
 import { REGIONS, useSettings, type Region } from "@/store/settings";
@@ -7,11 +7,12 @@ import { setParams, useRoute } from "@/app/router";
 import { ago, int, pct, silver } from "@/lib/format";
 import { useAsync, useDebounced } from "@/lib/hooks";
 import { useMarket } from "./store";
-import { ensureQuotes, histKey, loadHot, refreshQuotes, useMarketData } from "./data";
+import { ensureQuotes, histKey, loadHot, loadQueue, refreshQuotes, useMarketData } from "./data";
 import { useRows } from "./rows";
 import { CATEGORIES, enhLabel, filterRows, sortRows, type CategoryFilter, type Row, type SortKey, type WatchCategory } from "./logic";
 import { Inspector, ItemIcon } from "./Inspector";
 import { MarketGame } from "./MarketGame";
+import { QueueTable, useQueue } from "./Queue";
 import { Sparkline } from "./Sparkline";
 
 export default function MarketPage() {
@@ -21,7 +22,9 @@ export default function MarketPage() {
   const refreshMin = useSettings((s) => s.marketRefreshMin);
   const data = useMarketData();
   const { watchRows, hotRows } = useRows();
+  const queueCount = useMarketData((s) => s.queue.length);
   const route = useRoute();
+  useQueue();
 
   useEffect(() => ensureQuotes(), [region]);
   useEffect(() => { if (m.cat === "Hot") void loadHot(false); }, [m.cat, region]);
@@ -66,6 +69,15 @@ export default function MarketPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selected, rows.length]);
 
+  // entering the waiting list selects its first item (the inspector shows the queue banner and the order book)
+  const queue = useMarketData((s) => s.queue);
+  useEffect(() => {
+    if (m.cat !== "Queue" || !queue.length) return;
+    const cur = useMarket.getState().selected?.replace(/^hot:/, "");
+    if (!queue.some((q) => `${q.id}:${q.sid}` === cur)) select(`hot:${queue[0].id}:${queue[0].sid}`);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [m.cat, queue]);
+
   const counts = useMemo(() => {
     const c: Record<string, number> = { All: watchRows.length };
     for (const r of watchRows) if (r.cat) c[r.cat] = (c[r.cat] ?? 0) + 1;
@@ -75,6 +87,7 @@ export default function MarketPage() {
   const refresh = () => {
     void refreshQuotes(true);
     if (m.cat === "Hot") void loadHot(true);
+    if (m.cat === "Queue") void loadQueue(true);
   };
 
   return (
@@ -105,6 +118,9 @@ export default function MarketPage() {
           <Pill on={m.cat === "Hot"} onClick={() => m.set({ cat: "Hot" })} title="Items whose price moved most recently (Central Market hot list)">
             <Flame size={12} className="text-warn" />Hot right now
           </Pill>
+          <Pill on={m.cat === "Queue"} onClick={() => m.set({ cat: "Queue" })} title="Expensive items waiting ~15 min in the registration queue before they go on sale">
+            <Hourglass size={12} className="text-gold" />Waiting list<span className={cx("num text-[11px]", queueCount ? "text-gold-hi" : "text-ink-3")}>{queueCount}</span>
+          </Pill>
         </div>
       </Card>
 
@@ -112,6 +128,7 @@ export default function MarketPage() {
       <div className="grid min-h-0 flex-1 grid-cols-[minmax(0,68fr)_minmax(320px,32fr)] gap-4">
         <Card className="min-h-0" bodyClass="flex min-h-0 flex-col p-0">
           {data.error && <div className="p-3"><ErrorBox error={data.error} onRetry={refresh} /></div>}
+          {m.cat === "Queue" ? <QueueTable selected={sel?.replace(/^hot:/, "") ?? null} onSelect={(id, sid) => select(`hot:${id}:${sid}`)} /> :
           <div className="min-h-0 flex-1 overflow-auto">
             {m.cat === "Hot" && data.hotLoading && !hotRows.length ? <Loading label="Loading hot list…" />
               : !rows.length ? (
@@ -121,10 +138,10 @@ export default function MarketPage() {
                   </Empty>
                 )
               ) : <Table rows={rows} selected={sel} onSelect={select} />}
-          </div>
+          </div>}
           <div className="border-t border-line/70 px-3 py-1.5">
             <SourceNote stale={data.stale}>
-              {m.cat === "Hot" ? `${hotRows.length} hot items` : `${rows.length} of ${watchRows.length} watched items`} · Source: Pearl Abyss Central Market ({REGIONS.find((r) => r.id === region)?.label}) via arsha.io
+              {m.cat === "Queue" ? "Registration queue, refreshed every minute" : m.cat === "Hot" ? `${hotRows.length} hot items` : `${rows.length} of ${watchRows.length} watched items`} · Source: Pearl Abyss Central Market ({REGIONS.find((r) => r.id === region)?.label}) via arsha.io
               {data.fromSeed > 0 && ` · ${data.fromSeed} prices from the bundled snapshot`}
             </SourceNote>
           </div>

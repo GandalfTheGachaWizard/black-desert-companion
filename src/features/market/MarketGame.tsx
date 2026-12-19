@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { ChevronDown, ChevronRight, RefreshCw, Star } from "lucide-react";
+import { ChevronDown, ChevronRight, Hourglass, RefreshCw, Star } from "lucide-react";
 import { getCategoryList, getQuotes, itemDb, quoteFor, searchItems, type ListItem } from "@/services/marketService";
 import { RemoteImg, cx } from "@/components/ui";
 import { useSettings } from "@/store/settings";
@@ -7,9 +7,11 @@ import { useAsync, useDebounced } from "@/lib/hooks";
 import { int, silver } from "@/lib/format";
 import CATS from "@/data/market-categories.json";
 import { useMarket, type MarketState } from "./store";
-import { refreshQuotes, useMarketData } from "./data";
+import { loadQueue, refreshQuotes, useMarketData } from "./data";
 import { watchKey } from "./logic";
 import { Inspector, ItemIcon } from "./Inspector";
+import { QueueTable } from "./Queue";
+
 
 /**
  * In-game style Central Market: the category tree on the left (every main / sub-category of the in-game market,
@@ -35,7 +37,7 @@ export function MarketGame() {
 
   // category listing (a whole main category = all of its sub-categories)
   const list = useAsync(async (force) => {
-    if (q.length >= 2 || m.gameMain === "watch") return null;
+    if (q.length >= 2 || typeof m.gameMain !== "number") return null;
     const cat = CATEGORIES.find((c) => c.id === m.gameMain);
     if (!cat) return null;
     const subs = m.gameSub === null ? cat.sub.map((s) => s.id) : [m.gameSub];
@@ -75,9 +77,13 @@ export function MarketGame() {
 
   useEffect(() => { if (!sel && rows.length) setSel({ id: rows[0].id, enh: rows[0].enh }); }, [rows, sel]);
   const loading = q.length >= 2 ? search.loading : m.gameMain === "watch" ? false : list.loading;
-  const pick = (main: number | "watch", sub: number | null) => { m.set({ gameMain: main, gameSub: sub }); setText(""); setSel(null); };
+  const queueCount = useMarketData((s) => s.queue.length);
+  const showQueue = m.gameMain === "queue" && q.length < 2;
+  const queue = useMarketData((s) => s.queue);
+  useEffect(() => { if (showQueue && queue.length && !queue.some((x) => x.id === sel?.id && x.sid === sel?.enh)) setSel({ id: queue[0].id, enh: queue[0].sid }); }, [showQueue, queue, sel]);
+  const pick = (main: number | "watch" | "queue", sub: number | null) => { m.set({ gameMain: main, gameSub: sub }); setText(""); setSel(null); };
   const watched = sel ? m.watch.find((w) => w.id === sel.id && w.enh === sel.enh) : undefined;
-  const title = q.length >= 2 ? `Search: ${q}` : m.gameMain === "watch" ? "My watchlist"
+  const title = q.length >= 2 ? `Search: ${q}` : m.gameMain === "watch" ? "My watchlist" : m.gameMain === "queue" ? "Waiting for registration"
     : (() => { const c = CATEGORIES.find((x) => x.id === m.gameMain); const s = c?.sub.find((x) => x.id === m.gameSub); return s ? `${c!.name} › ${s.name}` : c?.name ?? ""; })();
 
   const sortBy = (key: GameSort["key"]) => {
@@ -98,6 +104,10 @@ export function MarketGame() {
         <button type="button" className={cx("bdo-cat", m.gameMain === "watch" && "bdo-cat-on")} onClick={() => pick("watch", null)}>
           <Star size={16} className="text-[#d9b45f]" /><span className="flex-1">My watchlist</span><span className="text-[11px] text-[#8c8577]">{m.watch.length}</span>
         </button>
+        <button type="button" className={cx("bdo-cat", m.gameMain === "queue" && "bdo-cat-on")} onClick={() => pick("queue", null)} title="Expensive items waiting ~15 min before they go on sale">
+          <Hourglass size={16} className="text-[#d9b45f]" /><span className="flex-1">Waiting list</span><span className={cx("text-[11px]", queueCount ? "text-[#f2d48a]" : "text-[#8c8577]")}>{queueCount}</span>
+        </button>
+        <div className="mx-3 my-1 border-t border-[#3a3326]" />
         {CATEGORIES.map((c) => {
           const isOpen = open === c.id;
           return (
@@ -120,11 +130,12 @@ export function MarketGame() {
       <section className="bdo-panel flex min-h-0 flex-col">
         <div className="flex items-center gap-2 border-b border-[#3a3326] p-2">
           <input className="bdo-input h-8 flex-1" value={text} onChange={(e) => setText(e.target.value)} placeholder="Search the Central Market…" aria-label="Search the Central Market" />
-          <button type="button" className="bdo-btn h-8" title="Refresh prices" onClick={() => (q.length >= 2 ? search.reload(true) : m.gameMain === "watch" ? void refreshQuotes(true) : list.reload(true))}>
+          <button type="button" className="bdo-btn h-8" title="Refresh prices" onClick={() => (q.length >= 2 ? search.reload(true) : m.gameMain === "queue" ? void loadQueue(true) : m.gameMain === "watch" ? void refreshQuotes(true) : list.reload(true))}>
             <RefreshCw size={14} className={cx(loading && "animate-spin")} />
           </button>
         </div>
-        <div className="bdo-title px-3 py-1.5">{title}<span className="ml-2 text-[11px] font-normal text-[#8c8577]">{loading ? "loading…" : `${rows.length} items`}</span></div>
+        <div className="bdo-title px-3 py-1.5">{title}{!showQueue && <span className="ml-2 text-[11px] font-normal text-[#8c8577]">{loading ? "loading…" : `${rows.length} items`}</span>}</div>
+        {showQueue ? <QueueTable game selected={sel ? `${sel.id}:${sel.enh}` : null} onSelect={(id, sid) => setSel({ id, enh: sid })} /> :
         <div className="min-h-0 flex-1 overflow-auto">
           <table className="w-full text-[13px]">
             <thead className="sticky top-0 z-10"><tr>{head("name", "Item", "text-left")}{head("price", "Base price", "text-right")}{head("stock", "In stock", "text-right")}{head("trades", "Total trades", "text-right")}<th className="bdo-th w-8" /></tr></thead>
@@ -155,7 +166,7 @@ export function MarketGame() {
               {q.length >= 2 ? `No listed item named “${q}”.` : m.gameMain === "watch" ? "Your watchlist is empty: star items to add them." : list.error ? `Couldn't load this category (${list.error}).` : "No items listed in this category right now."}
             </div>
           )}
-        </div>
+        </div>}
       </section>
 
       {/* selected item */}

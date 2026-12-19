@@ -31,4 +31,12 @@ test.describe("Marketplace Tracker", () => {
     await main.getByRole("button", { name: "Tracker" }).click();
     await expect(main.getByRole("columnheader", { name: "24h", exact: true })).toBeVisible();
   });
+
+  test("the waiting list shows the registration queue", async ({ app, page }) => {
+    await app.open("market");
+    const main = page.locator("main");
+    await main.getByRole("button", { name: /^Waiting list/ }).click();
+    await expect(main.getByText(/waiting for registration/).first()).toBeVisible();
+    await expect(main.getByRole("button", { name: /Notify:/ })).toBeVisible();
+  });
 });

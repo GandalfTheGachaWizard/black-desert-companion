@@ -5,7 +5,7 @@ import type { WatchCategory } from "@/data/watchlist-defaults.mjs";
 
 export type { WatchCategory };
 export const CATEGORIES: WatchCategory[] = ["Enhancement", "Accessories", "Materials", "Consumables", "Gear", "Lifeskill"];
-export type CategoryFilter = "All" | "Hot" | WatchCategory;
+export type CategoryFilter = "All" | "Hot" | "Queue" | WatchCategory;
 
 export interface WatchItem {
   id: number;
