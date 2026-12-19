@@ -33,7 +33,11 @@ export function scrub(s: string): string {
   return s
     .replace(/[A-Z]:\\Users\\[^\\\s"']+/gi, "C:\\Users\\<user>")
     .replace(/\/home\/[^/\s"']+/g, "/home/<user>")
-    .replace(/\/Users\/[^/\s"']+/g, "/Users/<user>");
+    .replace(/\/Users\/[^/\s"']+/g, "/Users/<user>")
+    // login tokens (Garmoth account): Bearer headers, the garmoth_token cookie and Sanctum-style "<id>|<secret>"
+    .replace(/(Bearer\s+)[^\s"']+/gi, "$1<token>")
+    .replace(/(garmoth_token=)[^;\s"']+/gi, "$1<token>")
+    .replace(/\b\d+(\||%7C)[A-Za-z0-9]{16,}/g, "<token>");
 }
 
 export function log(level: LogLevel, source: string, msg: unknown) {

@@ -1,4 +1,5 @@
 import bracketData from "@/data/character.json";
+import crystalRules from "@/data/crystal-rules.json";
 
 /**
  * Pure Character Planner logic (tested in logic.test.ts): Garmoth payload → characters, enhancement labels,
@@ -55,8 +56,13 @@ export interface Preset {
   gear: Gear;
   baseGear: Gear; // gear the score belongs to (edits are measured against it)
   crystalBuildId?: number | null; // Garmoth crystal preset of this build
-  crystals?: Record<string, number> | null; // crystal slot (1..17, 30..35 Kharazad) → crystal id
+  crystals?: Record<string, number> | null; // crystals the score was taken with: slot (1..17, 30..35 Kharazad) → crystal id
+  crystalPreset?: string | null; // CrystalBuild.id chosen in the app (null = no crystals; absent = Garmoth's crystalBuildId)
 }
+/** A named crystal preset (Garmoth "crystal build"). `synced` = JSON of {name, crystals} as last loaded from / saved to Garmoth. */
+export interface CrystalBuild { id: string; garmothId: number | null; owner: string | null; name: string; crystals: Record<string, number>; synced: string | null; readOnly?: boolean }
+/** A named set of consumables (Garmoth "consumable build"). */
+export interface BuffPreset { id: string; garmothId: number | null; owner: string | null; name: string; consumables: number[]; synced: string | null; readOnly?: boolean }
 export interface Character {
   key: string; // "garmoth:<slug>" or "manual:<id>"
   source: "garmoth" | "manual";
@@ -123,7 +129,8 @@ export function characterFromGarmoth(slug: string, gb: GarmothBuilder, now = Dat
     const gear = gearFromGarmoth(b.gear ?? undefined);
     presets.push({
       id: String(b.build_id ?? presets.length), name: (b.name ?? "").trim() || `Build #${presets.length + 1}`, score: { ...sc }, gear, baseGear: structuredClone(gear),
-      crystalBuildId: b.crystal_build_id ? Number(b.crystal_build_id) : null, crystals: null,
+      // starting crystals: none without a Garmoth crystal preset; otherwise filled in when that preset is downloaded
+      crystalBuildId: b.crystal_build_id ? Number(b.crystal_build_id) : null, crystals: b.crystal_build_id ? null : {},
     });
   }
   if (!presets.length) throw new Error("This Garmoth character has no filled builds.");
@@ -138,7 +145,8 @@ export function mergeSync(old: Character | undefined, fresh: Character): Charact
     ...fresh,
     presets: fresh.presets.map((p) => {
       const o = old.presets.find((x) => x.id === p.id);
-      return o && JSON.stringify(o.gear) !== JSON.stringify(o.baseGear) && JSON.stringify(o.baseGear) === JSON.stringify(p.baseGear) ? { ...p, gear: o.gear } : p;
+      const q = o && o.crystalPreset !== undefined ? { ...p, crystalPreset: o.crystalPreset } : p; // crystal preset picked in the app
+      return o && JSON.stringify(o.gear) !== JSON.stringify(o.baseGear) && JSON.stringify(o.baseGear) === JSON.stringify(p.baseGear) ? { ...q, gear: o.gear } : q;
     }),
   };
 }
@@ -220,13 +228,100 @@ export function crystalStats(crystals: Record<string, number> | null | undefined
   for (const id of Object.values(crystals ?? {})) if (id) add(s, db.sockets.get(id)?.stats);
   return s;
 }
-export function effectiveStats(preset: Preset, db: Db, buffs: Stats): EffectiveStats {
+/** `crystals` = the crystals in use (activeCrystals); the score moves by their difference from the ones it was taken with. */
+export function effectiveStats(preset: Preset, db: Db, buffs: Stats, crystals: Record<string, number> | null = preset.crystals ?? null): EffectiveStats {
   const now = gearStats(preset.gear, db);
   const base = gearStats(preset.baseGear, db);
-  const editDelta = diffStats(now, base);
+  // unknown starting crystals (older data, failed download): assume the score already has the ones in use
+  const editDelta = sumStats(diffStats(now, base), diffStats(crystalStats(crystals, db), crystalStats(preset.crystals ?? crystals, db)));
   const score = applyToScore(applyToScore(preset.score, editDelta), buffs);
-  return { score, editDelta, buffStats: buffs, gearTotals: sumStats(now, crystalStats(preset.crystals, db), buffs) };
+  return { score, editDelta, buffStats: buffs, gearTotals: sumStats(now, crystalStats(crystals, db), buffs) };
 }
+
+// ------------------------------------------------------------------ crystal presets (rules from Garmoth's crystal editor)
+export const CRYSTAL_RULES = crystalRules as { slots: number[]; slotGroups: Record<string, string>; reservedGroups: string[]; excludedGroups: string[]; limits: Record<string, number> };
+/** Crystals that fit a slot: slot 15 Ancient Spirit only, 30..35 Kharazad only; never lightstones, hidden or excluded groups. */
+export function crystalOptions(slot: number, sockets: Map<number, SocketDef>): SocketDef[] {
+  if (!CRYSTAL_RULES.slots.includes(slot)) return [];
+  const only = CRYSTAL_RULES.slotGroups[String(slot)];
+  return [...sockets.values()].filter((c) => {
+    const g = c.group ?? "";
+    if (!c.id || c.lightstone || c.hidden || CRYSTAL_RULES.excludedGroups.includes(g) || CRYSTAL_RULES.limits[g] === 0) return false;
+    return only ? g === only : !CRYSTAL_RULES.reservedGroups.includes(g);
+  });
+}
+const groupCounts = (crystals: Record<string, number>, sockets: Map<number, SocketDef>) => {
+  const n = new Map<string, number>();
+  for (const id of Object.values(crystals)) { const g = sockets.get(id)?.group; if (id && g) n.set(g, (n.get(g) ?? 0) + 1); }
+  return n;
+};
+/** Whether crystal `id` may go into `slot` (replacing what is there) without passing its group's limit. */
+export function canPlace(crystals: Record<string, number>, slot: number, id: number, sockets: Map<number, SocketDef>): boolean {
+  const g = sockets.get(id)?.group;
+  if (!g) return false;
+  const rest = { ...crystals };
+  delete rest[slot];
+  return (groupCounts(rest, sockets).get(g) ?? 0) + 1 <= (CRYSTAL_RULES.limits[g] ?? 999);
+}
+/** Groups holding more crystals than Garmoth allows (an imported or older preset can). */
+export function overLimit(crystals: Record<string, number>, sockets: Map<number, SocketDef>): { group: string; count: number; max: number }[] {
+  return [...groupCounts(crystals, sockets)].map(([group, count]) => ({ group, count, max: CRYSTAL_RULES.limits[group] ?? 999 })).filter((x) => x.count > x.max);
+}
+/** Crystals a build uses: its chosen crystal preset, else Garmoth's linked one (by id), else the crystals it was imported with. */
+export function activeCrystals(p: Preset, builds: CrystalBuild[]): Record<string, number> {
+  if (p.crystalPreset !== undefined) return p.crystalPreset === null ? {} : builds.find((b) => b.id === p.crystalPreset)?.crystals ?? {};
+  const g = p.crystalBuildId ? builds.find((b) => b.garmothId === p.crystalBuildId) : undefined;
+  return g?.crystals ?? p.crystals ?? {};
+}
+type Synced = { id: string; garmothId: number | null; owner: string | null; synced: string | null };
+/** Unsaved: never saved to Garmoth, or changed since it was loaded / saved. `body` = the JSON Garmoth stores (name + contents). */
+export const isDirty = <T extends Synced>(b: T, body: (b: T) => string) => b.synced !== body(b);
+/**
+ * Merge a fresh Garmoth list (one owner) into the local list: clean presets take Garmoth's copy, unsaved edits are kept,
+ * presets only in the app stay, new Garmoth ones are appended, and clean ones deleted on Garmoth are dropped (only when the
+ * list is `complete`, i.e. loaded as the signed-in owner: the public list leaves out private presets).
+ */
+export function mergeSynced<T extends Synced>(local: T[], fresh: T[], owner: string, body: (b: T) => string, complete: boolean): T[] {
+  const byG = new Map(fresh.map((f) => [f.garmothId, f]));
+  const out: T[] = [];
+  for (const l of local) {
+    if (l.owner !== owner || l.garmothId === null) { out.push(l); continue; }
+    const f = byG.get(l.garmothId);
+    if (isDirty(l, body)) out.push(f ? { ...l, synced: f.synced } : complete ? { ...l, garmothId: null, synced: null } : l);
+    else if (f) out.push({ ...f, id: l.id });
+    else if (!complete) out.push(l); // a public-only list doesn't show private presets: missing ≠ deleted
+  }
+  const have = new Set(local.map((l) => l.garmothId));
+  for (const f of fresh) if (!have.has(f.garmothId)) out.push(f);
+  return out;
+}
+export const crystalBody = (b: Pick<CrystalBuild, "name" | "crystals">) => JSON.stringify({ name: b.name, crystals: b.crystals });
+export const buffBody = (b: Pick<BuffPreset, "name" | "consumables">) => JSON.stringify({ name: b.name, consumables: b.consumables });
+export interface GarmothPresets { owner: string; crystals: CrystalBuild[]; consumables: BuffPreset[] }
+/** api.garmoth.com/api/{crystals,consumables}/builds/<user> → app presets (own = editable, other = read-only). */
+export function presetsFromGarmoth(owner: string, crystalResp: unknown, consumableResp: unknown): GarmothPresets {
+  const list = (r: unknown, k: "own" | "other"): any[] => { const v = (r as Record<string, unknown> | null)?.[k]; return Array.isArray(v) ? v : []; };
+  const crystals: CrystalBuild[] = [];
+  for (const k of ["own", "other"] as const) for (const b of list(crystalResp, k)) {
+    const id = Number(b?.id);
+    if (!id) continue;
+    const c: Record<string, number> = {};
+    if (b.crystals && !Array.isArray(b.crystals)) for (const [slot, v] of Object.entries(b.crystals)) if (CRYSTAL_RULES.slots.includes(Number(slot)) && Number(v)) c[slot] = Number(v);
+    const name = String(b.name ?? "").trim() || `Crystal preset ${id}`;
+    crystals.push({ id: `g:${id}`, garmothId: id, owner: k === "own" ? owner : null, name, crystals: c, synced: crystalBody({ name, crystals: c }), ...(k === "other" ? { readOnly: true } : {}) });
+  }
+  const consumables: BuffPreset[] = [];
+  for (const k of ["own", "other"] as const) for (const b of list(consumableResp, k)) {
+    const id = Number(b?.id);
+    if (!id) continue;
+    const ids = (Array.isArray(b.consumables) ? b.consumables : []).map(Number).filter(Boolean);
+    const name = String(b.name ?? "").trim() || `Consumable preset ${id}`;
+    consumables.push({ id: `g:${id}`, garmothId: id, owner: k === "own" ? owner : null, name, consumables: ids, synced: buffBody({ name, consumables: ids }), ...(k === "other" ? { readOnly: true } : {}) });
+  }
+  return { owner, crystals, consumables };
+}
+export const crystalPresetOf = (p: Preset, builds: CrystalBuild[]): CrystalBuild | null =>
+  p.crystalPreset !== undefined ? builds.find((b) => b.id === p.crystalPreset) ?? null : p.crystalBuildId ? builds.find((b) => b.garmothId === p.crystalBuildId) ?? null : null;
 
 /** Garmoth server buffs: Sun = +1 AP/AAP, Moon = +1 DP (Garmoth's stat code). */
 export const SERVER_BUFFS = { sun: { ap: 1, aap: 1 }, moon: { dp: 1 } } as const;

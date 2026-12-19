@@ -195,6 +195,63 @@ async fn http_get(app: tauri::AppHandle, url: String, ttl: f64, force: bool) -> 
     }
 }
 
+#[derive(Serialize)]
+struct SendResult {
+    status: u32,
+    body: String,
+}
+
+/// Blocking JSON request to Garmoth's API on behalf of the user (their Garmoth login token as a Bearer header).
+/// Deliberately no Origin/Referer: Laravel would then treat it as a browser-session request and demand a CSRF token.
+/// The token is never logged or cached.
+fn curl_send(method: &str, url: &str, body: Option<&str>, token: &str) -> Result<(u32, Vec<u8>), String> {
+    pace(url);
+    let mut buf = Vec::new();
+    let mut e = curl::easy::Easy::new();
+    e.url(url).map_err(|x| x.to_string())?;
+    e.useragent(UA).map_err(|x| x.to_string())?;
+    e.accept_encoding("").map_err(|x| x.to_string())?;
+    e.timeout(std::time::Duration::from_secs(30)).map_err(|x| x.to_string())?;
+    e.connect_timeout(std::time::Duration::from_secs(15)).map_err(|x| x.to_string())?;
+    let mut h = curl::easy::List::new();
+    for line in ["Accept: application/json".to_string(), "Content-Type: application/json".to_string(), format!("Authorization: Bearer {token}")] {
+        h.append(&line).map_err(|x| x.to_string())?;
+    }
+    e.http_headers(h).map_err(|x| x.to_string())?;
+    match method {
+        "GET" => e.get(true).map_err(|x| x.to_string())?,
+        "POST" => {
+            e.post(true).map_err(|x| x.to_string())?;
+            e.post_fields_copy(body.unwrap_or("{}").as_bytes()).map_err(|x| x.to_string())?;
+        }
+        _ => return Err(format!("method not allowed: {method}")),
+    }
+    {
+        let mut t = e.transfer();
+        t.write_function(|d| {
+            buf.extend_from_slice(d);
+            Ok(d.len())
+        })
+        .map_err(|x| x.to_string())?;
+        t.perform().map_err(|x| x.to_string())?;
+    }
+    Ok((e.response_code().map_err(|x| x.to_string())?, buf))
+}
+
+#[tauri::command]
+async fn http_send(method: String, url: String, body: Option<String>, token: String) -> Result<SendResult, String> {
+    if !url.starts_with("https://api.garmoth.com/") {
+        return Err("only api.garmoth.com accepts signed-in requests".into());
+    }
+    if token.is_empty() || !token.bytes().all(|b| (0x21..=0x7e).contains(&b)) {
+        return Err("the Garmoth token has characters a login token can't have".into());
+    }
+    let (status, bytes) = tauri::async_runtime::spawn_blocking(move || curl_send(&method, &url, body.as_deref(), &token))
+        .await
+        .map_err(|e| e.to_string())??;
+    Ok(SendResult { status, body: String::from_utf8_lossy(&bytes).into_owned() })
+}
+
 fn dir_stats(d: &std::path::Path) -> (u64, u64) {
     let mut bytes = 0u64;
     let mut files = 0u64;
@@ -328,7 +385,7 @@ pub fn run() {
         .plugin(tauri_plugin_notification::init())
         .plugin(tauri_plugin_clipboard_manager::init())
         .register_asynchronous_uri_scheme_protocol("bdoimg", image_scheme)
-        .invoke_handler(tauri::generate_handler![http_get, open_url, cache_info, clear_cache])
+        .invoke_handler(tauri::generate_handler![http_get, http_send, open_url, cache_info, clear_cache])
         .run(tauri::generate_context!())
         .expect("error while running Black Desert Companion");
 }

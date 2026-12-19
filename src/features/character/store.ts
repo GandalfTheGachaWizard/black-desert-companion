@@ -1,6 +1,6 @@
 import { create } from "zustand";
 import { persisted } from "@/store/persist";
-import { mergeSync, type Character, type GearPiece, type Preset, type Score, type SlotKey, type Spec, DEFAULT_BUFFS } from "./logic";
+import { buffBody, crystalBody, mergeSync, mergeSynced, type BuffPreset, type Character, type CrystalBuild, type GearPiece, type Preset, type Score, type SlotKey, type Spec, DEFAULT_BUFFS } from "./logic";
 
 /** Persisted Character Planner state (key bdc:character). */
 export interface CharacterState {
@@ -14,6 +14,9 @@ export interface CharacterState {
   autoSync: boolean;
   serverBuff: { sun: boolean; moon: boolean };
   selectedSlot: SlotKey | null;
+  crystalBuilds: CrystalBuild[]; // crystal presets (Garmoth's and the app's own)
+  buffPresets: BuffPreset[]; // consumable presets
+  buffPresetId: string | null; // active consumable preset: toggling buffs edits it
   set: (p: Partial<Pick<CharacterState, "mainKey" | "viewKey" | "buffs" | "buffPills" | "vellOn" | "autoSync" | "serverBuff" | "selectedSlot">>) => void;
   upsert: (c: Character) => void;
   addManual: () => string;
@@ -24,7 +27,20 @@ export interface CharacterState {
   addPreset: (key: string, name: string, copyFrom?: number) => void;
   removePreset: (key: string, idx: number) => void;
   setPiece: (key: string, idx: number, slot: SlotKey, piece: GearPiece | null) => void;
-  setScore: (key: string, idx: number, score: Score) => void;
+  setScore: (key: string, idx: number, score: Score, crystals?: Record<string, number>) => void;
+  // crystal presets
+  mergeCrystalBuilds: (owner: string, fresh: CrystalBuild[], complete: boolean) => void;
+  addCrystalBuild: (name: string, crystals?: Record<string, number>) => string;
+  updateCrystalBuild: (id: string, p: Partial<Pick<CrystalBuild, "name" | "crystals" | "garmothId" | "owner" | "synced">>) => void;
+  removeCrystalBuild: (id: string) => void;
+  setCrystal: (id: string, slot: number, crystal: number | null) => void;
+  // consumable presets
+  setBuffs: (ids: number[]) => void;
+  mergeBuffPresets: (owner: string, fresh: BuffPreset[], complete: boolean) => void;
+  addBuffPreset: (name: string) => string;
+  updateBuffPreset: (id: string, p: Partial<Pick<BuffPreset, "name" | "consumables" | "garmothId" | "owner" | "synced">>) => void;
+  removeBuffPreset: (id: string) => void;
+  selectBuffPreset: (id: string | null) => void;
 }
 
 const uid = () => Math.random().toString(36).slice(2, 10);
@@ -43,6 +59,9 @@ export const useCharacter = create<CharacterState>()(
     autoSync: true,
     serverBuff: { sun: false, moon: false },
     selectedSlot: null,
+    crystalBuilds: [],
+    buffPresets: [],
+    buffPresetId: null,
     set: (p) => set(p),
     upsert: (c) => {
       const old = get().characters.find((x) => x.key === c.key);
@@ -58,7 +77,7 @@ export const useCharacter = create<CharacterState>()(
       const key = `manual:${uid()}`;
       const c: Character = {
         key, source: "manual", name: "New character", classId: 5, spec: "succ" as Spec, level: 61, syncedAt: null,
-        presets: [{ id: uid(), name: "Main", score: { ap: 0, aap: 0, dp: 0 }, gear: {}, baseGear: {} }],
+        presets: [{ id: uid(), name: "Main", score: { ap: 0, aap: 0, dp: 0 }, gear: {}, baseGear: {}, crystals: {} }],
       };
       set({ characters: [...get().characters, c], mainKey: get().mainKey ?? key, viewKey: key, presetIdx: { ...get().presetIdx, [key]: 0 } });
       return key;
@@ -75,7 +94,7 @@ export const useCharacter = create<CharacterState>()(
       const c = get().characters.find((x) => x.key === key);
       if (!c) return;
       const src = copyFrom !== undefined ? c.presets[copyFrom] : undefined;
-      const p: Preset = src ? { ...structuredClone(src), id: uid(), name } : { id: uid(), name, score: { ap: 0, aap: 0, dp: 0 }, gear: {}, baseGear: {} };
+      const p: Preset = src ? { ...structuredClone(src), id: uid(), name } : { id: uid(), name, score: { ap: 0, aap: 0, dp: 0 }, gear: {}, baseGear: {}, crystals: {} };
       set({ characters: mapChar(get().characters, key, (x) => ({ ...x, presets: [...x.presets, p] })), presetIdx: { ...get().presetIdx, [key]: c.presets.length } });
     },
     removePreset: (key, idx) => {
@@ -97,6 +116,51 @@ export const useCharacter = create<CharacterState>()(
         })),
       }),
     // a manually entered score belongs to the gear shown right now
-    setScore: (key, idx, score) => set({ characters: mapChar(get().characters, key, (c) => mapPreset(c, idx, (p) => ({ ...p, score, baseGear: structuredClone(p.gear) }))) }),
+    setScore: (key, idx, score, crystals?: Record<string, number>) => set({ characters: mapChar(get().characters, key, (c) => mapPreset(c, idx, (p) => ({ ...p, score, baseGear: structuredClone(p.gear), ...(crystals ? { crystals: { ...crystals } } : {}) }))) }),
+
+    mergeCrystalBuilds: (owner, fresh, complete) => set({ crystalBuilds: mergeSynced(get().crystalBuilds, fresh, owner, crystalBody, complete) }),
+    addCrystalBuild: (name, crystals = {}) => {
+      const id = `l:${uid()}`;
+      set({ crystalBuilds: [...get().crystalBuilds, { id, garmothId: null, owner: null, name, crystals: { ...crystals }, synced: null }] });
+      return id;
+    },
+    updateCrystalBuild: (id, p) => set({ crystalBuilds: get().crystalBuilds.map((b) => (b.id === id ? { ...b, ...p } : b)) }),
+    // builds that used it fall back to no crystals
+    removeCrystalBuild: (id) => set({
+      crystalBuilds: get().crystalBuilds.filter((b) => b.id !== id),
+      characters: get().characters.map((c) => ({ ...c, presets: c.presets.map((p) => (p.crystalPreset === id ? { ...p, crystalPreset: null } : p)) })),
+    }),
+    setCrystal: (id, slot, crystal) => set({
+      crystalBuilds: get().crystalBuilds.map((b) => {
+        if (b.id !== id) return b;
+        const crystals = { ...b.crystals };
+        if (crystal) crystals[String(slot)] = crystal; else delete crystals[String(slot)];
+        return { ...b, crystals };
+      }),
+    }),
+
+    setBuffs: (ids) => {
+      const pid = get().buffPresetId;
+      set({ buffs: ids, buffPresets: pid ? get().buffPresets.map((b) => (b.id === pid && !b.readOnly ? { ...b, consumables: ids } : b)) : get().buffPresets });
+    },
+    mergeBuffPresets: (owner, fresh, complete) => {
+      const buffPresets = mergeSynced(get().buffPresets, fresh, owner, buffBody, complete);
+      const active = buffPresets.find((b) => b.id === get().buffPresetId);
+      // the active preset may have changed on Garmoth: the shown buffs follow it
+      set({ buffPresets, buffPresetId: active ? active.id : null, ...(active ? { buffs: [...active.consumables] } : {}) });
+    },
+    addBuffPreset: (name) => {
+      const id = `l:${uid()}`;
+      set({ buffPresets: [...get().buffPresets, { id, garmothId: null, owner: null, name, consumables: [...get().buffs], synced: null }], buffPresetId: id });
+      return id;
+    },
+    updateBuffPreset: (id, p) => set({ buffPresets: get().buffPresets.map((b) => (b.id === id ? { ...b, ...p } : b)) }),
+    removeBuffPreset: (id) => set({ buffPresets: get().buffPresets.filter((b) => b.id !== id), buffPresetId: get().buffPresetId === id ? null : get().buffPresetId }),
+    // switching presets switches the active buffs (and shows them as pills)
+    selectBuffPreset: (id) => {
+      const p = get().buffPresets.find((b) => b.id === id);
+      if (!p) return set({ buffPresetId: null });
+      set({ buffPresetId: id, buffs: [...p.consumables], buffPills: [...new Set([...get().buffPills, ...p.consumables])] });
+    },
   })),
 );

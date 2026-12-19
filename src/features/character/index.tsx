@@ -7,21 +7,24 @@ import { copyText, notify } from "@/services/notificationService";
 import { ago, int, silver } from "@/lib/format";
 import { useCharacter } from "./store";
 import { useGarmoth, useGarmothData } from "./useGarmoth";
-import { syncAll, useCharView } from "./derived";
+import { applyImport, syncAll, useCharView } from "./derived";
 import { fetchCharacter, garmothImg } from "./garmoth";
 import { useGearWorth } from "./api";
 import { GearWheel, RARITY } from "./GearWheel";
 import { SlotEditor } from "./SlotEditor";
+import { CrystalPanel } from "./CrystalPanel";
+import { PresetBar } from "./PresetBar";
+import { removeBuffPreset, saveBuffPreset } from "./sync";
 import { STAT_LABEL, SUB_STATS } from "./statLabels";
 import {
-  BRACKETS, bracketOf, CLASSES, classByGid, enhLabel, SLOTS, slugFrom, SPEC_NAMES, VELLS_HEART,
+  activeCrystals, BRACKETS, bracketOf, buffBody, CLASSES, isDirty, classByGid, enhLabel, SLOTS, slugFrom, SPEC_NAMES, VELLS_HEART,
   type Bracket, type Character, type Gear, type Preset, type Score, type SlotKey, type Spec,
 } from "./logic";
 
 export default function CharacterPage() {
   const st = useCharacter();
   const g = useGarmoth();
-  const { char, idx, preset, stats } = useCharView();
+  const { char, idx, preset, stats, crystals, crystalPreset } = useCharView();
   const [editSlot, setEditSlot] = useState<SlotKey | null>(null);
 
   if (!st.characters.length) {
@@ -61,7 +64,7 @@ export default function CharacterPage() {
               <div className="px-3 pt-2">
                 <FitWheel>{(w) => (
                   <GearWheel gear={preset.gear} size={w} selected={editSlot} onSlotClick={(s) => setEditSlot(s as SlotKey)} classPaId={cls?.paId ?? null}
-                    crystals={preset.crystals} crystalLabel={preset.crystalBuildId ? `Preset #${preset.crystalBuildId}` : "Crystals"}
+                    crystals={crystals} crystalLabel={crystalPreset?.name ?? (preset.crystalBuildId ? `Preset #${preset.crystalBuildId}` : "Crystals")}
                     serverBuff={st.serverBuff ?? { sun: false, moon: false }}
                     onServerBuff={(k) => { const sb = st.serverBuff ?? { sun: false, moon: false }; st.set({ serverBuff: { ...sb, [k]: !sb[k] } }); }} />
                 )}</FitWheel>
@@ -81,6 +84,7 @@ export default function CharacterPage() {
         {/* RIGHT: characters, presets, buffs */}
         <div className="flex min-h-0 flex-col gap-4 overflow-auto pr-1 @max-[1100px]:col-span-2 @max-[1100px]:grid @max-[1100px]:grid-cols-2 @max-[1100px]:items-start @max-[740px]:col-span-1 @max-[740px]:grid-cols-1">
           <Characters />
+          {char && preset && <CrystalPanel char={char} idx={idx} preset={preset} />}
           <Buffs />
         </div>
       </div>
@@ -318,7 +322,7 @@ function ScoreEditor({ char, preset, onClose }: { char: Character; preset: Prese
     const s: Score = { ...v };
     for (const [k] of keys) if (!s[k] && !["ap", "aap", "dp"].includes(k)) delete s[k];
     s.score = Math.round(((s.ap ?? 0) + (s.aap ?? 0)) / 2 + (s.dp ?? 0));
-    st.setScore(char.key, idx, s);
+    st.setScore(char.key, idx, s, activeCrystals(preset, st.crystalBuilds)); // the typed score includes the crystals in use
     onClose();
   };
   return (
@@ -347,9 +351,9 @@ function AddCharacter({ big }: { big?: boolean }) {
     if (!slug) { setErr("Paste a link like https://garmoth.com/character/AbCdEf1234"); return; }
     setBusy(true); setErr(null);
     try {
-      const c = await fetchCharacter(slug);
-      st.upsert(c);
-      st.set({ viewKey: c.key });
+      const r = await fetchCharacter(slug);
+      applyImport(r);
+      st.set({ viewKey: r.char.key });
       setText("");
     } catch (e) {
       setErr(e instanceof Error ? e.message : String(e));
@@ -482,16 +486,24 @@ function Buffs() {
   const [adding, setAdding] = useState("");
   const options = useMemo(() => [...(buffs?.values() ?? [])].filter((b) => !st.buffPills.includes(b.id))
     .sort((a, b) => a.name.localeCompare(b.name)), [buffs, st.buffPills]);
-  const toggle = (id: number) => st.set({ buffs: st.buffs.includes(id) ? st.buffs.filter((x) => x !== id) : [...st.buffs, id] });
+  const toggle = (id: number) => st.setBuffs(st.buffs.includes(id) ? st.buffs.filter((x) => x !== id) : [...st.buffs, id]);
   const vell = db?.items.get(VELLS_HEART);
   const vellOn = st.vellOn;
   const setSt = st.set;
   useEffect(() => { if (vellEquipped && vellOn) setSt({ vellOn: false }); }, [vellEquipped, vellOn, setSt]);
   const tip = (stats: Record<string, number>) => Object.entries(stats).map(([k, v]) => `${STAT_LABEL(k)} ${v > 0 ? "+" : ""}${v}`).join("\n");
   return (
-    <Card title="Buffs" className="shrink-0" actions={(st.buffs.length > 0 || st.vellOn) && <button type="button" className="btn-ghost h-6 px-1.5 text-[11.5px]" onClick={() => st.set({ buffs: [], vellOn: false })}>Clear</button>} bodyClass="p-3">
+    <Card title="Buffs" className="shrink-0" actions={(st.buffs.length > 0 || st.vellOn) && <button type="button" className="btn-ghost h-6 px-1.5 text-[11.5px]" onClick={() => { st.setBuffs([]); st.set({ vellOn: false }); }}>Clear</button>} bodyClass="p-3">
       {!buffs ? <Loading label="Loading buffs…" /> : (
         <>
+          <div className="mb-2.5">
+            <PresetBar label="Consumable preset" value={st.buffPresetId ?? "free"} extra={[{ id: "free", label: "No preset (free choice)" }]}
+              items={st.buffPresets.map((b) => ({ ...b, dirty: isDirty(b, buffBody) }))}
+              onSelect={(id) => st.selectBuffPreset(id === "free" ? null : id)}
+              onNew={() => st.addBuffPreset(`Consumables ${st.buffPresets.length + 1}`)}
+              onRename={(id, name) => st.updateBuffPreset(id, { name })}
+              onDelete={removeBuffPreset} onSave={saveBuffPreset} />
+          </div>
           <div className="flex flex-wrap gap-1.5">
             {st.buffPills.map((id) => {
               const b = buffs.get(id);
@@ -499,7 +511,7 @@ function Buffs() {
               const on = st.buffs.includes(id);
               return (
                 <button key={id} type="button" title={`${b.name}\n${tip(b.stats)}\n(right-click to remove)`} onClick={() => toggle(id)}
-                  onContextMenu={(e) => { e.preventDefault(); st.set({ buffPills: st.buffPills.filter((x) => x !== id), buffs: st.buffs.filter((x) => x !== id) }); }}
+                  onContextMenu={(e) => { e.preventDefault(); st.set({ buffPills: st.buffPills.filter((x) => x !== id) }); st.setBuffs(st.buffs.filter((x) => x !== id)); }}
                   className={cx("pill h-8 max-w-full pl-1", on && "pill-on")}>
                   <span className="size-6 shrink-0 overflow-hidden rounded"><RemoteImg src={garmothImg(b.img)} className="h-full w-full" /></span>
                   <span className="truncate">{shortName(b.name)}</span>
@@ -514,7 +526,7 @@ function Buffs() {
             )}
           </div>
           <select className="field mt-2.5 h-8 w-full text-[12.5px]" value={adding}
-            onChange={(e) => { const id = Number(e.target.value); if (id) st.set({ buffPills: [...st.buffPills, id], buffs: [...st.buffs, id] }); setAdding(""); }}>
+            onChange={(e) => { const id = Number(e.target.value); if (id) { st.set({ buffPills: [...st.buffPills, id] }); st.setBuffs([...st.buffs, id]); } setAdding(""); }}>
             <option value="">+ Add a buff…</option>
             {Object.entries(BUFF_TYPES).map(([t, label]) => {
               const list = options.filter((b) => b.type === t);

@@ -50,7 +50,7 @@ export interface GearWorthView { total: number; priced: number; unpriced: number
 
 export function useGearWorth(charKey?: string | null): GearWorthView {
   const mainKey = useCharacter((s) => s.mainKey);
-  const { preset } = useCharView(charKey === undefined ? mainKey : charKey);
+  const { preset, crystals } = useCharView(charKey === undefined ? mainKey : charKey);
   const region = useSettings((s) => s.region);
   const db = useGarmothData((s) => s.db);
   const gLoading = useGarmothData((s) => s.loading);
@@ -71,10 +71,10 @@ export function useGearWorth(charKey?: string | null): GearWorthView {
     if (!preset) return { total: 0, priced: 0, unpriced: 0, loading: false, source: "market", detail: null };
     if (hasTable && db) {
       const vdb: ValuationDb = { items: db.items, prices: db.prices!, crystalPrice: (id) => db.sockets.get(id)?.price ?? 0 };
-      const w = gearWorthGarmoth(preset.gear, vdb, preset.crystals);
+      const w = gearWorthGarmoth(preset.gear, vdb, crystals);
       const pieces = w.pieces.filter((p) => p.id);
       return { total: w.total, priced: pieces.length - w.unvalued, unpriced: w.unvalued, loading: false, source: "garmoth", detail: w };
     }
     return { ...gearWorth(preset.gear, cache.quotes), loading: gLoading || cache.loading, source: "market", detail: null };
-  }, [preset, db, hasTable, gLoading, cache.quotes, cache.loading]);
+  }, [preset, crystals, db, hasTable, gLoading, cache.quotes, cache.loading]);
 }

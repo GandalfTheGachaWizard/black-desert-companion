@@ -27,6 +27,11 @@ No other runtime dependencies without a strong reason.
   `{ "source": "<url>", "takenAt": "<iso>", ... }`. Add a line per dataset to `src/data/SOURCES.md` (append only).
   If no source exists for something in the spec, make it user-entered (persisted) instead, and say so in the report.
 - Personal account data (gear, silver, energy, CP, buffs, guild roster) is manual input or JSON import. Never ask for credentials, never scrape logins, never automate the market.
+  One owner-approved exception (2026-12-19): the user may paste their Garmoth login token (`garmoth_token` cookie) in Settings so the
+  Character Planner can save crystal and consumable presets to their Garmoth account (`src/services/garmoth/account.ts`,
+  `src/features/character/sync.ts`). The token lives under localStorage `garmoth-token` (no `bdc:` prefix: never exported, imported,
+  reset or put in bug reports), is masked by `scrub()` in diagnostics, and is only sent to api.garmoth.com through `sendGarmoth`
+  (Rust `http_send` / dev proxy `/__send`, uncached, no Origin header).
 - Data-source notes (endpoints, formulas, quirks) live in `src/data/SOURCES.md` and the extractor headers in `scripts/extract-*.mjs`.
 
 ## State

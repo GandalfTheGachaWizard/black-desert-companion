@@ -53,6 +53,19 @@ async function fetchText(url: string, ttl: number, force: boolean): Promise<Http
   return { body: j.body, fetchedAt: j.fetched_at, fromCache: j.from_cache, stale: j.stale, error: j.error };
 }
 
+/**
+ * A signed-in JSON request to api.garmoth.com (the user's Garmoth login token as a Bearer header). Never cached; the token
+ * goes to the desktop backend / dev proxy only and is not logged.
+ */
+export async function sendGarmoth(method: "GET" | "POST", url: string, token: string, body?: unknown): Promise<{ status: number; body: string }> {
+  const payload = body === undefined ? null : JSON.stringify(body);
+  if (isTauri()) return invoke<{ status: number; body: string }>("http_send", { method, url, body: payload, token });
+  const res = await fetch("/__send", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ method, url, body: payload, token }) });
+  const j = await res.json();
+  if (!res.ok) throw new Error(j.error ?? `HTTP ${res.status}`);
+  return j;
+}
+
 export async function getJson<T = unknown>(url: string, opts: GetOptions = {}): Promise<T & {}> {
   const r = await getText(url, opts);
   return JSON.parse(r.body);

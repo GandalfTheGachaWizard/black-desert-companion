@@ -1,7 +1,8 @@
 import { getText } from "@/services/http";
 import { ASSETS, SITE, nuxtState } from "@/services/garmoth/core";
+import { checkAccount, garmothApi, useGarmothAccount } from "@/services/garmoth/account";
 import type { Region } from "@/store/settings";
-import { characterFromGarmoth, type BuffDef, type Character, type Db, type GarmothBuilder, type ItemDef, type SocketDef } from "./logic";
+import { characterFromGarmoth, presetsFromGarmoth, type BuffDef, type Character, type Db, type GarmothBuilder, type GarmothPresets, type ItemDef, type SocketDef } from "./logic";
 
 /**
  * Live Garmoth data for the Character Planner (disk-cached by the http layer, stale copy when offline):
@@ -78,24 +79,36 @@ export function loadBuffs(region: Region, force = false) {
   return buffPromise;
 }
 
-/** Download a public Garmoth character (every filled build becomes a preset). */
-export async function fetchCharacter(slug: string, force = true): Promise<Character> {
+/**
+ * Crystal and consumable presets of a Garmoth user. Signed in as that user: all of them (`complete`); otherwise the
+ * public ones. A list that failed to load is null, so the caller leaves the app's copy alone.
+ */
+export async function fetchPresets(owner: string, force = true): Promise<{ owner: string; crystals: GarmothPresets["crystals"] | null; consumables: GarmothPresets["consumables"] | null; complete: boolean }> {
+  const me = useGarmothAccount.getState().user ?? (useGarmothAccount.getState().hasToken ? await checkAccount() : null);
+  const complete = me?.url === owner;
+  const get = async (kind: "crystals" | "consumables") => {
+    try {
+      return complete ? await garmothApi("GET", `/${kind}/builds/${owner}`) : JSON.parse((await getText(`${API}/${kind}/builds/${owner}`, { ttl: 600, force })).body);
+    } catch { return null; }
+  };
+  const [c, b] = await Promise.all([get("crystals"), get("consumables")]);
+  const p = presetsFromGarmoth(owner, c, b);
+  return { owner, crystals: c ? p.crystals : null, consumables: b ? p.consumables : null, complete };
+}
+
+/** Download a public Garmoth character (every filled build becomes a preset) with its owner's crystal & consumable presets. */
+export async function fetchCharacter(slug: string, force = true): Promise<{ char: Character; presets: Awaited<ReturnType<typeof fetchPresets>> | null }> {
   const r = await getText(`${SITE}/character/${slug}`, { ttl: 600, force });
   const st = nuxtState(r.body);
   const gb = (st?.pinia?.GearBuilder ?? {}) as GarmothBuilder;
   if (!gb.character && st?.data?.character) gb.character = st.data.character;
   const ch = characterFromGarmoth(slug, gb);
-  // crystal presets are stored per Garmoth user; a failure only leaves the crystal map empty
-  if (ch.userUrl && ch.presets.some((p) => p.crystalBuildId)) {
-    try {
-      const r = await getText(`${API}/crystals/builds/${ch.userUrl}`, { ttl: 600, force });
-      const j = JSON.parse(r.body) as { own?: { id: number; crystals: Record<string, number> }[]; other?: { id: number; crystals: Record<string, number> }[] };
-      const all = [...(j.own ?? []), ...(j.other ?? [])];
-      for (const p of ch.presets) {
-        const b = all.find((x) => x.id === p.crystalBuildId);
-        if (b && b.crystals && !Array.isArray(b.crystals)) p.crystals = Object.fromEntries(Object.entries(b.crystals).map(([k, v]) => [k, Number(v)]));
-      }
-    } catch { /* keep going without crystals */ }
+  if (!ch.userUrl) return { char: ch, presets: null };
+  const presets = await fetchPresets(ch.userUrl, force);
+  // the crystals each build's score was taken with (its linked Garmoth crystal preset)
+  for (const p of ch.presets) {
+    const b = presets.crystals?.find((x) => x.garmothId === p.crystalBuildId);
+    if (b) p.crystals = { ...b.crystals };
   }
-  return ch;
+  return { char: ch, presets };
 }

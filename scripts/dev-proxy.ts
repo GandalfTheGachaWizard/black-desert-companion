@@ -69,6 +69,27 @@ export function devProxy(): Plugin {
           res.setHeader("Content-Type", "application/json");
           return res.end(JSON.stringify({ http_bytes: http.reduce((a, x) => a + x.s, 0), http_files: http.length, img_bytes: img.reduce((a, x) => a + x.s, 0), img_files: img.length, path: CACHE }));
         }
+        if (req.url?.startsWith("/__send") && req.method === "POST") {
+          // dev mirror of the Rust http_send command: a signed-in JSON request to Garmoth's API (token never logged)
+          const chunks: Buffer[] = [];
+          for await (const c of req) chunks.push(c as Buffer);
+          res.setHeader("Content-Type", "application/json");
+          try {
+            const { method, url, body, token } = JSON.parse(Buffer.concat(chunks).toString("utf8"));
+            if (OFFLINE) throw new Error("offline (BDC_OFFLINE=1)");
+            if (typeof url !== "string" || !url.startsWith("https://api.garmoth.com/")) throw new Error("only api.garmoth.com accepts signed-in requests");
+            if (method !== "GET" && method !== "POST") throw new Error(`method not allowed: ${method}`);
+            if (typeof token !== "string" || !/^[\x21-\x7e]+$/.test(token)) throw new Error("the Garmoth token has characters a login token can't have");
+            const r = await fetch(url, {
+              method, body: method === "POST" ? (body ?? "{}") : undefined, redirect: "manual", // never carry the token to another host
+              headers: { "User-Agent": UA, Accept: "application/json", "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+            });
+            return res.end(JSON.stringify({ status: r.status, body: await r.text() }));
+          } catch (e) {
+            res.statusCode = 502;
+            return res.end(JSON.stringify({ error: String(e) }));
+          }
+        }
         if (!req.url?.startsWith("/__fetch") && !req.url?.startsWith("/__img")) return next();
         const u = new URL(req.url, "http://x");
         const target = u.searchParams.get("url") ?? "";

@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from "react";
-import { Bell, BookOpen, Bug, Coffee, Copy, Database, Download, HardDrive, Info, RefreshCw, Scale, Trash2, Upload, User, Volume2 } from "lucide-react";
+import { Bell, BookOpen, Bug, Coffee, Copy, Database, Download, HardDrive, Info, KeyRound, LogOut, RefreshCw, Scale, Trash2, Upload, User, Volume2 } from "lucide-react";
 import { Card, Chip, Modal, NumberField, PageHeader, Select, Stepper, Toggle } from "@/components/ui";
 import { REGIONS, useSettings, type Region } from "@/store/settings";
 import { useAlerts } from "@/store/alerts";
@@ -14,6 +14,7 @@ import { APP_VERSION } from "@/components/layout/TopBar";
 import { checkForUpdate, isNewer, useUpdate } from "@/services/updates";
 import { useCharacter } from "@/features/character/store";
 import { syncAll } from "@/features/character/derived";
+import { checkAccount, connectAccount, disconnectAccount, useGarmothAccount } from "@/services/garmoth/account";
 import { PREMADE, useMech } from "@/features/mechanics/data";
 import { ago, int, pct } from "@/lib/format";
 import guideBriefs from "@/data/guide-briefs.json";
@@ -36,6 +37,7 @@ export default function SettingsPage() {
           <Market />
           <Alerts />
           <CharacterSync />
+          <GarmothAccount />
         </div>
         <div className="space-y-4">
           <Support />
@@ -130,6 +132,44 @@ function CharacterSync() {
           <RefreshCw size={13} />Sync
         </button>
       </Row>
+    </Card>
+  );
+}
+
+/**
+ * Garmoth login (owner-approved): lets the Character Planner save crystal and consumable presets to the user's account.
+ * The token is stored on this PC only, outside Export / Import / Reset and bug reports.
+ */
+function GarmothAccount() {
+  const acc = useGarmothAccount();
+  const [token, setToken] = useState("");
+  const [busy, setBusy] = useState(false);
+  useEffect(() => { if (acc.hasToken && !acc.user && !acc.checking && !acc.error) void checkAccount(); }, [acc.hasToken, acc.user, acc.checking, acc.error]);
+  const connect = async () => { setBusy(true); const u = await connectAccount(token); setBusy(false); if (u) setToken(""); };
+  return (
+    <Card title={<T icon={<KeyRound size={14} />}>Garmoth account</T>} actions={acc.user && <Chip tone="good">connected</Chip>} bodyClass="py-1">
+      {acc.user ? (
+        <Row label={<>Signed in as <b>{acc.user.name}</b></>} hint="Crystal and consumable presets can be saved to your Garmoth account from the Character Planner.">
+          <button type="button" className="btn h-7 px-2" onClick={disconnectAccount}><LogOut size={13} />Disconnect</button>
+        </Row>
+      ) : (
+        <div className="space-y-2 py-2.5">
+          <p className="text-[12px] text-ink-2">
+            To save presets to Garmoth, paste your Garmoth login token: on garmoth.com (signed in) open the browser's developer tools →
+            Application / Storage → Cookies → https://garmoth.com and copy the value of <code className="text-ink">garmoth_token</code>.
+          </p>
+          <div className="flex gap-2">
+            <input className="field min-w-0 flex-1" type="password" autoComplete="off" spellCheck={false} value={token} placeholder="garmoth_token value"
+              onChange={(e) => setToken(e.target.value)} onKeyDown={(e) => e.key === "Enter" && token.trim() && connect()} aria-label="Garmoth login token" />
+            <button type="button" className="btn-gold shrink-0" disabled={busy || acc.checking || !token.trim()} onClick={connect}>{busy || acc.checking ? "Checking…" : "Connect"}</button>
+          </div>
+          {acc.error && <div className="text-[12px] text-bad">{acc.error}</div>}
+        </div>
+      )}
+      <div className="border-t border-line/50 py-2 text-[11px] text-ink-3">
+        The token gives this app the same access as your Garmoth login. It stays on this PC (not in exports or bug reports) and is only sent to api.garmoth.com.
+        Garmoth has no official API for this; if it changes, saving may stop working until the app is updated. Disconnect removes the token from this PC.
+      </div>
     </Card>
   );
 }
