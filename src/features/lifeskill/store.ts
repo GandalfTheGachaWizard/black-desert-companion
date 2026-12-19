@@ -2,7 +2,7 @@ import { create } from "zustand";
 import { persisted } from "@/store/persist";
 import { DEFAULT_GATHER, type GatherSettings, type Skill } from "./logic";
 
-export type LifeView = "best" | "planner" | "gathering" | "royal";
+export type LifeView = "best" | "planner" | "gathering" | "sailing" | "royal";
 /** Column sort of one table (key = column id, desc = high → low). */
 export interface TableSort { key: string; desc: boolean }
 
@@ -30,6 +30,8 @@ export interface LifeState {
   // gathering
   gather: GatherSettings;
   gatherCategory: number | null;
+  // sailing: ship upgrade planner (materials you own, shared by every route)
+  sail: { route: string; have: Record<string, number>; view: "parts" | "all"; hideDone: boolean };
   // royal workshop
   tradingLevel: number;
   bargain: boolean;
@@ -61,6 +63,7 @@ export const useLife = create<LifeState>()(
     modes: {},
     gather: DEFAULT_GATHER,
     gatherCategory: null,
+    sail: { route: "advance", have: {}, view: "parts", hideDone: false },
     tradingLevel: 1,
     bargain: true,
     sorts: {},

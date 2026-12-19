@@ -101,6 +101,7 @@ Refresh the bundled snapshots:
 node scripts/extract-grind.mjs          # Garmoth grind spots, collectives, buffs
 pnpm condense                           # dev only: Garmoth + BD Foundry guides → cheat sheets (local Ollama model), shipped with the next release
 node scripts/extract-lifeskill.mjs      # BDO Workshop recipes / gathering / royal workshop (~1.5 h, cached)
+node scripts/extract-sailing.mjs        # BDO Workshop ship upgrade materials (Carrack / Panokseon routes)
 ```
 
 Architecture and conventions: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md). Branches, versioning, CI and releases: [`CONTRIBUTING.md`](CONTRIBUTING.md).

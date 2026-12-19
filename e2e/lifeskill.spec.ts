@@ -1,9 +1,9 @@
 import { test, expect } from "./fixtures";
 
 test.describe("Life Skills", () => {
-  test("has the four calculators", async ({ app, page }) => {
+  test("has the five calculators", async ({ app, page }) => {
     await app.open("lifeskill");
-    for (const tab of ["Best silver / hour", "Crafting planner", "Gathering", "Royal Workshop"]) {
+    for (const tab of ["Best silver / hour", "Crafting planner", "Gathering", "Sailing", "Royal Workshop"]) {
       await page.locator("main").getByRole("button", { name: tab, exact: true }).click();
       await expect(page.getByText("This page crashed")).toHaveCount(0);
     }
@@ -34,5 +34,20 @@ test.describe("Life Skills", () => {
     await app.open("lifeskill");
     await page.locator("main").getByRole("button", { name: "Gathering", exact: true }).click();
     await expect(page.locator("main").getByText(/Butchering|Lumbering|Mining/).first()).toBeVisible();
+  });
+
+  test("sailing plans a carrack: counts you own lower what's missing", async ({ app, page }) => {
+    await app.open("lifeskill?view=sailing");
+    const main = page.locator("main");
+    await expect(main.getByText("Carrack Upgrade Exchange")).toBeVisible();
+    await expect(main.getByText("0%").first()).toBeVisible();
+    await main.getByRole("button", { name: "All materials" }).click();
+    const row = main.getByRole("row").filter({ hasText: "Brilliant Pearl Shard" });
+    await expect(row).toContainText("35");
+    await row.getByRole("textbox").fill("10");
+    await row.getByRole("textbox").press("Enter");
+    await expect(row.getByRole("cell").nth(4)).toHaveText("25");
+    await main.getByRole("button", { name: "Valor" }).click();
+    await expect(main.getByText("from Epheria Galleass")).toBeVisible();
   });
 });
