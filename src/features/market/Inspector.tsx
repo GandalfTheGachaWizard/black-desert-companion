@@ -9,6 +9,7 @@ import { ago, int, pct, silver } from "@/lib/format";
 import { useAsync } from "@/lib/hooks";
 import { useMarket } from "./store";
 import { MarketHistory } from "./History";
+import { QueueBanner } from "./Queue";
 import { checkAlerts, ensureItem, histKey, loadHistory, useMarketData } from "./data";
 import { CATEGORIES, enhLabel, taxBreakdown, watchKey, type WatchCategory } from "./logic";
 
@@ -70,7 +71,7 @@ export function Inspector({ id, enh, watched }: { id: number; enh: number; watch
           <div className="truncate text-[15px] font-semibold" style={{ color: GRADE_COLORS[grade ?? 0] }}>{q.name}</div>
           <div className="mt-1 flex flex-wrap gap-1.5">
             {q.minEnhance > 0 && <Chip tone="gold">{enhLabel(q.minEnhance, maxE)}</Chip>}
-            {w ? <Chip>{w.cat}</Chip> : <Chip tone="warn">Hot right now</Chip>}
+            {w ? <Chip>{w.cat}</Chip> : <Chip>Not on your watchlist</Chip>}
             {w && (w.below || w.above) && <Chip tone="info"><Bell size={10} className="mr-1" />Alert</Chip>}
           </div>
         </div>
@@ -98,6 +99,8 @@ export function Inspector({ id, enh, watched }: { id: number; enh: number; watch
           <Chip tone={tone(change(hist ?? [], price, 30))}>30d {pct(change(hist ?? [], price, 30))}</Chip>
         </div>
       </div>
+
+      <QueueBanner id={id} />
 
       {/* tracked enhancement level */}
       {w && q.bands.length > 1 && (
@@ -129,19 +132,27 @@ export function Inspector({ id, enh, watched }: { id: number; enh: number; watch
               <span className="text-good">Listed (sell) {int(depth.sellers)}</span>
               <span className="text-bad">Pre-orders (buy) {int(depth.buyers)}</span>
             </div>
-            {depth.levels.length > 0 && (
-              <table className="mt-1.5 w-full text-[11.5px]">
-                <tbody>
+            {depth.levels.length > 0 && (() => {
+              const top = Math.max(1, ...depth.levels.map((o) => Math.max(o.sellers, o.buyers)));
+              return (
+                <div className="mt-2 space-y-px text-[11.5px]">
+                  <div className="grid grid-cols-[1fr_64px_1fr] px-1 pb-0.5 text-[10px] uppercase tracking-wider text-ink-3"><span>Listed</span><span className="text-center">Price</span><span className="text-right">Pre-orders</span></div>
                   {depth.levels.map((o) => (
-                    <tr key={o.price} className={cx(o.price === price && "text-gold-hi")}>
-                      <td className="num py-0.5">{silver(o.price)}</td>
-                      <td className="num py-0.5 text-right text-good">{o.sellers ? int(o.sellers) : ""}</td>
-                      <td className="num py-0.5 text-right text-bad">{o.buyers ? int(o.buyers) : ""}</td>
-                    </tr>
+                    <div key={o.price} className={cx("grid grid-cols-[1fr_64px_1fr] items-center rounded px-1 py-[2px]", o.price === price && "bg-gold-tint")}>
+                      <div className="relative flex h-4 items-center justify-end">
+                        {o.sellers > 0 && <div className="absolute inset-y-0 right-0 rounded-l bg-good/25" style={{ width: `${Math.max(4, (o.sellers / top) * 100)}%` }} />}
+                        <span className="num relative pr-1.5 text-good">{o.sellers ? int(o.sellers) : ""}</span>
+                      </div>
+                      <span className={cx("num text-center", o.price === price ? "font-semibold text-gold-hi" : "text-ink-2")}>{silver(o.price)}</span>
+                      <div className="relative flex h-4 items-center">
+                        {o.buyers > 0 && <div className="absolute inset-y-0 left-0 rounded-r bg-bad/25" style={{ width: `${Math.max(4, (o.buyers / top) * 100)}%` }} />}
+                        <span className="num relative pl-1.5 text-bad">{o.buyers ? int(o.buyers) : ""}</span>
+                      </div>
+                    </div>
                   ))}
-                </tbody>
-              </table>
-            )}
+                </div>
+              );
+            })()}
           </>
         )}
       </div>
